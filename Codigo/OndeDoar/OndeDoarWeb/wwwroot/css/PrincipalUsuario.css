@@ -1,0 +1,479 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #FCFAF5;
+    color: #333333;
+}
+
+.header {
+    width: calc(100% - 16px);
+    height: 82px;
+    margin: 8px auto 0;
+    background-color: #FFFFFF;
+    border: 1px solid #F0EDE5;
+    border-radius: 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+
+.header-container {
+    max-width: 1320px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #092D20;
+    font-family: Georgia, serif;
+    font-size: 35px;
+    font-weight: bold;
+}
+
+    .logo svg {
+        width: 62px;
+        height: 62px;
+    }
+
+.navigation {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    height: 100%;
+}
+
+    .navigation a {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        color: #333333;
+        font-size: 17px;
+        position: relative;
+    }
+
+        .navigation a.active::after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background-color: #092D20;
+            bottom: 11px;
+            left: 0;
+        }
+
+.header-button,
+.primary-button {
+    background-color: #F04D35;
+    color: #FFFFFF;
+    text-decoration: none;
+    border-radius: 12px;
+    transition: background-color 0.3s;
+}
+
+.header-button {
+    padding: 13px 25px;
+    font-size: 17px;
+}
+
+    .header-button:hover,
+    .primary-button:hover {
+        background-color: #D93D29;
+    }
+
+.hero {
+    min-height: 415px;
+    display: flex;
+    align-items: center;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 25px 30px;
+}
+
+.hero-content {
+    max-width: 620px;
+}
+
+.hero h1 {
+    color: #092D20;
+    font-family: Georgia, serif;
+    font-size: 64px;
+    line-height: 1.13;
+    font-weight: bold;
+    margin-bottom: 14px;
+}
+
+.hero p {
+    max-width: 510px;
+    font-size: 18px;
+    line-height: 1.4;
+    color: #454545;
+    margin-bottom: 16px;
+}
+
+.primary-button {
+    display: inline-block;
+    padding: 15px 32px;
+    font-size: 20px;
+}
+
+.categories {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 5px 0 14px;
+}
+
+    .categories h2 {
+        text-align: center;
+        color: #092D20;
+        font-family: Georgia, serif;
+        font-size: 34px;
+        margin-bottom: 7px;
+    }
+
+.categories-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.category-card {
+    min-height: 275px;
+    padding: 12px 25px;
+    background-color: #FCFAF5;
+    border: 1px solid #E9E3D7;
+    border-radius: 25px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+    }
+
+.category-icon {
+    width: 115px;
+    height: 115px;
+    color: #092D20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .category-icon svg {
+        width: 100%;
+        height: 100%;
+    }
+
+.category-card h3 {
+    color: #092D20;
+    font-family: Georgia, serif;
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+.category-card p {
+    font-size: 15px;
+    line-height: 1.45;
+    text-align: left;
+    width: 100%;
+    max-width: 210px;
+    margin-bottom: 12px;
+}
+
+.category-card a {
+    color: #E84B32;
+    text-decoration: none;
+    font-size: 16px;
+    margin-top: auto;
+}
+
+    .category-card a:hover {
+        text-decoration: underline;
+    }
+
+    .category-card a span {
+        font-size: 21px;
+        margin-left: 5px;
+    }
+
+.link-indisponivel {
+    color: #999999;
+    font-size: 16px;
+    margin-top: auto;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+    .link-indisponivel span {
+        font-size: 21px;
+        margin-left: 5px;
+    }
+
+.steps {
+    max-width: 1240px;
+    min-height: 105px;
+    margin: 0 auto 16px;
+    padding: 12px 25px;
+    background-color: #FFFFFF;
+    border: 1px solid #E9E3D7;
+    border-radius: 25px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.step-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.step-number {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #E9EFDF;
+    color: #092D20;
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-icon {
+    width: 75px;
+    height: 75px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #F0F3E8;
+    color: #092D20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+}
+
+    .step-icon svg {
+        width: 100%;
+        height: 100%;
+    }
+
+.step-description h3 {
+    font-family: Georgia, serif;
+    color: #092D20;
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.step-description p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.step-arrow {
+    color: #092D20;
+    font-size: 36px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.about {
+    max-width: 1240px;
+    min-height: 65px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    border-top: 1px solid #E9E3D7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 35px;
+}
+
+.about-heart {
+    color: #092D20;
+    font-size: 65px;
+    line-height: 1;
+}
+
+.about p {
+    color: #092D20;
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 1.4;
+}
+
+.footer {
+    padding: 15px;
+    text-align: center;
+    color: #777777;
+    font-size: 13px;
+}
+
+@media (max-width: 1000px) {
+    .hero h1 {
+        font-size: 52px;
+    }
+
+    .categories-container {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 0 20px;
+    }
+
+    .steps {
+        margin: 15px 20px;
+        flex-wrap: wrap;
+    }
+
+    .step-item {
+        min-width: 40%;
+    }
+
+    .step-arrow {
+        display: none;
+    }
+
+    .about {
+        margin: 0 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .header {
+        height: auto;
+        padding: 12px;
+    }
+
+    .header-container {
+        padding: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .logo {
+        font-size: 28px;
+    }
+
+        .logo svg {
+            width: 48px;
+            height: 48px;
+        }
+
+    .navigation {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 35px;
+        height: 40px;
+    }
+
+        .navigation a.active::after {
+            bottom: 0;
+        }
+
+    .header-button {
+        padding: 10px 15px;
+        font-size: 14px;
+    }
+
+    .hero {
+        min-height: auto;
+        padding: 55px 22px;
+    }
+
+        .hero h1 {
+            font-size: 42px;
+        }
+
+        .hero p {
+            font-size: 16px;
+        }
+
+    .primary-button {
+        font-size: 17px;
+        padding: 13px 20px;
+    }
+
+    .categories {
+        padding: 15px 12px;
+    }
+
+        .categories h2 {
+            font-size: 27px;
+            margin-bottom: 20px;
+        }
+
+    .categories-container {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 0;
+    }
+
+    .category-card {
+        min-height: 260px;
+    }
+
+    .steps {
+        padding: 20px 15px;
+        gap: 20px;
+    }
+
+    .step-item {
+        min-width: 100%;
+    }
+
+    .step-description h3 {
+        font-size: 16px;
+    }
+
+    .step-description p {
+        font-size: 13px;
+    }
+
+    .about {
+        gap: 12px;
+        padding: 15px 5px;
+    }
+
+    .about-heart {
+        font-size: 45px;
+    }
+
+    .about p {
+        font-size: 15px;
+    }
+
+    .desktop-break {
+        display: none;
+    }
+}

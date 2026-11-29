@@ -1,0 +1,205 @@
+﻿@{
+    ViewData["Title"] = "Início";
+    ViewData["OcultarLayoutPadrao"] = true;
+    Layout = null;
+}
+
+<link rel="stylesheet" href="~/css/PrincipalUsuario.css" asp-append-version="true" />
+
+<header class="header">
+    <div class="header-container">
+        <a asp-controller="Doador" asp-action="PrincipalUsuario" class="logo">
+            <svg viewBox="0 0 64 64" fill="none">
+                <path d="M32 18C26 8 12 11 10 23C8 35 21 45 32 53C43 45 56 35 54 23C52 11 38 8 32 18Z" fill="#F04D35" />
+                <path d="M8 27C3 36 13 48 27 56" stroke="#092D20" stroke-width="7" stroke-linecap="round" />
+                <path d="M56 27C61 36 51 48 37 56" stroke="#092D20" stroke-width="7" stroke-linecap="round" />
+                <path d="M15 35L29 46M49 35L35 46" stroke="#092D20" stroke-width="5" stroke-linecap="round" />
+            </svg>
+            <span>OndeDoar</span>
+        </a>
+
+        <nav class="navigation">
+            <a asp-controller="Doador" asp-action="PrincipalUsuario" class="active">Início</a>
+            <a href="#sobre">Sobre nós</a>
+        </nav>
+
+        <a asp-controller="Instituicao" asp-action="Index" class="header-button">
+            Começar a doar
+        </a>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Encontre onde sua doação pode fazer a diferença.</h1>
+
+            <p>
+                Conectamos você a instituições que precisam de ajuda.
+                Escolha o que você quer doar, encontre uma instituição
+                e faça a diferença.
+            </p>
+
+            <a asp-controller="Instituicao"
+               asp-action="Index"
+               class="primary-button">
+                Encontrar onde doar
+            </a>
+        </div>
+    </section>
+
+    <section class="categories" id="categorias">
+        <h2>O que você deseja doar?</h2>
+
+        <div class="categories-container">
+
+            <article class="category-card">
+                <div class="category-icon">
+                    <svg viewBox="0 0 100 100" fill="none">
+                        <path d="M34 12L19 16L5 39L19 53L29 43V91H71V43L81 53L95 39L81 16L66 12C63 24 37 24 34 12Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                    </svg>
+                </div>
+
+                <h3>Doar roupas</h3>
+
+                <p>Roupas em bom estado podem aquecer e transformar vidas.</p>
+
+                <a asp-controller="Instituicao"
+                   asp-action="BuscarPublico"
+                   asp-route-categoria="Roupas">
+                    Quero doar roupas <span>→</span>
+                </a>
+            </article>
+
+            <article class="category-card">
+                <div class="category-icon">
+                    <svg viewBox="0 0 100 100" fill="none">
+                        <path d="M15 47H85V91H15V47Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                        <path d="M32 47V19H48V47" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                        <path d="M32 19V10H48V19" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                        <path d="M15 58C25 48 35 68 45 58C55 48 65 68 75 58C79 55 82 55 85 58" stroke="currentColor" stroke-width="4" />
+                        <path d="M67 35C65 23 79 20 82 29C85 38 70 46 70 46C70 46 59 40 61 32C63 26 68 27 70 32" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+                    </svg>
+                </div>
+
+                <h3>Doar alimentos</h3>
+
+                <p>Alimentos não perecíveis levam esperança para quem mais precisa.</p>
+
+                <a asp-controller="Instituicao"
+                   asp-action="BuscarPublico"
+                   asp-route-categoria="Alimentos">
+                    Quero doar alimentos <span>→</span>
+                </a>
+            </article>
+
+            <article class="category-card">
+                <div class="category-icon">
+                    <svg viewBox="0 0 100 100" fill="none">
+                        <path d="M40 10H60M50 10V24M37 24H63V35H37V24Z" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M37 35H63V88H37V35Z" stroke="currentColor" stroke-width="4" />
+                        <path d="M37 48H63" stroke="currentColor" stroke-width="4" />
+                        <path d="M52 65H78C85 65 90 70 90 77C90 84 85 89 78 89H52C45 89 40 84 40 77C40 70 45 65 52 65Z" stroke="currentColor" stroke-width="4" />
+                    </svg>
+                </div>
+
+                <h3>Higiene e saúde</h3>
+
+                <p>Itens de higiene e saúde promovem dignidade e bem-estar.</p>
+
+                <a asp-controller="Instituicao"
+                   asp-action="BuscarPublico"
+                   asp-route-categoria="HigieneSaude">
+                    Quero doar itens <span>→</span>
+                </a>
+            </article>
+
+            <article class="category-card">
+                <div class="category-icon">
+                    <svg viewBox="0 0 100 100" fill="none">
+                        <path d="M50 42C38 31 22 17 22 11C22 -1 40 0 50 13C60 0 78 -1 78 11C78 17 62 31 50 42Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+                        <path d="M9 65C22 54 33 51 46 58L58 64H78C86 64 91 70 84 77L64 93H25L9 87" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M9 87L3 91M25 93L9 87" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                    </svg>
+                </div>
+
+                <h3>Doar dinheiro</h3>
+
+                <p>Sua contribuição financeira ajuda instituições a transformar realidades.</p>
+
+                <span class="link-indisponivel">
+                    Em breve <span>→</span>
+                </span>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="steps">
+        <article class="step-item">
+            <div class="step-number">1</div>
+
+            <div class="step-icon">
+                <svg viewBox="0 0 64 64" fill="none">
+                    <path d="M10 20L32 8L54 20V54H10V20Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M10 20H54" stroke="currentColor" stroke-width="3" />
+                    <path d="M32 34C26 27 18 35 32 46C46 35 38 27 32 34Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+                </svg>
+            </div>
+
+            <div class="step-description">
+                <h3>Escolha o que doar</h3>
+                <p>Selecione a categoria que você deseja contribuir.</p>
+            </div>
+        </article>
+
+        <span class="step-arrow">→</span>
+
+        <article class="step-item">
+            <div class="step-number">2</div>
+
+            <div class="step-icon">
+                <svg viewBox="0 0 64 64" fill="none">
+                    <path d="M32 57C32 57 12 37 12 24C12 13 21 5 32 5C43 5 52 13 52 24C52 37 32 57 32 57Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+                    <circle cx="32" cy="24" r="7" stroke="currentColor" stroke-width="3" />
+                </svg>
+            </div>
+
+            <div class="step-description">
+                <h3>Encontre uma instituição</h3>
+                <p>Descubra instituições confiáveis perto de você ou online.</p>
+            </div>
+        </article>
+
+        <span class="step-arrow">→</span>
+
+        <article class="step-item">
+            <div class="step-number">3</div>
+
+            <div class="step-icon">
+                <svg viewBox="0 0 64 64" fill="none">
+                    <path d="M32 55C32 55 7 40 7 21C7 7 24 3 32 17C40 3 57 7 57 21C57 40 32 55 32 55Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+                </svg>
+            </div>
+
+            <div class="step-description">
+                <h3>Faça a diferença</h3>
+                <p>Sua doação chega a quem realmente precisa.</p>
+            </div>
+        </article>
+    </section>
+
+    <section class="about" id="sobre">
+        <span class="about-heart">♡</span>
+
+        <p>
+            Doar pode ser simples. O OndeDoar aproxima pessoas e instituições
+            <br class="desktop-break">
+            com clareza e confiança.
+        </p>
+    </section>
+</main>
+
+<footer class="footer">
+    <p>&copy; 2026 OndeDoar - Todos os direitos reservados.</p>
+</footer>
