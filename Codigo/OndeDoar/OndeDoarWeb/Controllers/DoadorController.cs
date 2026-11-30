@@ -65,7 +65,7 @@ namespace OndeDoarWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult AlterarDoador(int id, DoadorViewModel doadorModel)
         {
-           if (ModelState.IsValid)
+            if (ModelState.IsValid)
             {
                 var doador = doadorModel.Adapt<Doador>();
                 _doadorService.Editar(doador);
