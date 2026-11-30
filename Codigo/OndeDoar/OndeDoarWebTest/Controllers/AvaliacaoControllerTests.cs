@@ -129,6 +129,63 @@ public class AvaliacaoControllerTests
     }
 
     [TestMethod]
+    public void Create_QuandoRequisicaoGet_DeveDefinirInstituicaoEDoadorProvisorios()
+    {
+        var resultado = controller.Create();
+
+        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+        var avaliacao = Assert.IsInstanceOfType<AvaliacaoViewModel>(viewResult.ViewData.Model);
+
+        Assert.AreEqual(1, avaliacao.IdInstituicao);
+        Assert.AreEqual(1, avaliacao.IdDoador);
+    }
+
+    [TestMethod]
+    public void Create_QuandoFormularioNaoEnviaDataEVinculos_DeveDefiniLosNoServidor()
+    {
+        // Simula o POST real do formulário: sem Data, IdInstituicao e IdDoador.
+        var modelo = new AvaliacaoViewModel
+        {
+            Nota = 4.0f,
+            Comentario = "Muito bom"
+        };
+        Avaliacao? avaliacaoCriada = null;
+
+        avaliacaoServiceMock
+            .Setup(service => service.Create(It.IsAny<Avaliacao>()))
+            .Callback<Avaliacao>(avaliacao => avaliacaoCriada = avaliacao);
+
+        var antes = DateTime.Now;
+        var resultado = controller.Create(modelo);
+        var depois = DateTime.Now;
+
+        VerificarRedirecionamentoParaIndex(resultado);
+
+        Assert.IsNotNull(avaliacaoCriada);
+        Assert.IsTrue(avaliacaoCriada.Data >= antes && avaliacaoCriada.Data <= depois);
+        Assert.AreEqual(1, avaliacaoCriada.IdInstituicao);
+        Assert.AreEqual(1, avaliacaoCriada.IdDoador);
+    }
+
+    [TestMethod]
+    public void Create_QuandoClienteEnviaVinculos_DeveIgnorarEUsarOsDoServidor()
+    {
+        // Tentativa de avaliar como outro doador / outra instituição.
+        var modelo = CriarModeloDeNovaAvaliacao(); // IdInstituicao = 10, IdDoador = 100
+        Avaliacao? avaliacaoCriada = null;
+
+        avaliacaoServiceMock
+            .Setup(service => service.Create(It.IsAny<Avaliacao>()))
+            .Callback<Avaliacao>(avaliacao => avaliacaoCriada = avaliacao);
+
+        controller.Create(modelo);
+
+        Assert.IsNotNull(avaliacaoCriada);
+        Assert.AreEqual(1, avaliacaoCriada.IdInstituicao);
+        Assert.AreEqual(1, avaliacaoCriada.IdDoador);
+    }
+
+    [TestMethod]
     public void Create_QuandoModeloInvalido_NaoDeveCriarAvaliacao()
     {
         controller.ModelState.AddModelError(nameof(AvaliacaoViewModel.Nota), "A nota é obrigatória.");

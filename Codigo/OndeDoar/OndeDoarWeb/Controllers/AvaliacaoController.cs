@@ -7,11 +7,27 @@ namespace OndeDoarWeb.Controllers
 {
     public class AvaliacaoController : Controller
     {
+        // Provisório: enquanto o CSU01 (Autenticar Usuário) não existe, usamos
+        // uma instituição e um doador fixos.
+        private const int IdInstituicaoProvisorio = 1;
+        private const int IdDoadorProvisorio = 1;
+
         private readonly IAvaliacaoService avaliacaoService;
 
         public AvaliacaoController(IAvaliacaoService avaliacaoService)
         {
             this.avaliacaoService = avaliacaoService;
+        }
+
+        // Quando houver autenticação, trocar pela instituição/doador logados.
+        private int ObterIdInstituicao()
+        {
+            return IdInstituicaoProvisorio;
+        }
+
+        private int ObterIdDoador()
+        {
+            return IdDoadorProvisorio;
         }
 
         // GET: AvaliacaoController
@@ -35,7 +51,9 @@ namespace OndeDoarWeb.Controllers
         {
             var avaliacaoViewModel = new AvaliacaoViewModel
             {
-                Data = DateTime.Now
+                Data = DateTime.Now,
+                IdInstituicao = ObterIdInstituicao(),
+                IdDoador = ObterIdDoador()
             };
             return View(avaliacaoViewModel);
         }
@@ -47,6 +65,12 @@ namespace OndeDoarWeb.Controllers
         {
             if (ModelState.IsValid)
             {
+                // Data e vínculos são definidos no servidor: o formulário não os envia
+                // e o cliente não deve decidir quem avalia nem qual instituição.
+                avaliacaoViewModel.Data = DateTime.Now;
+                avaliacaoViewModel.IdInstituicao = ObterIdInstituicao();
+                avaliacaoViewModel.IdDoador = ObterIdDoador();
+
                 var avaliacao = AvaliacaoMapper.ToEntity(avaliacaoViewModel);
                 avaliacaoService.Create(avaliacao);
                 return RedirectToAction(nameof(Index));
