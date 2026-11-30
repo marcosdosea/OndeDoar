@@ -89,5 +89,11 @@ namespace OndeDoarWeb.Controllers
             _doadorService.Remover(id);
             return RedirectToAction(nameof(Index));
         }
+
+        // POST: PrincipalUsuario
+        public ActionResult PrincipalUsuario()
+        {
+            return View();
+        }
     }
 }
