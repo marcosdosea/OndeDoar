@@ -52,21 +52,8 @@
                         <span asp-validation-for="Comentario" class="text-danger"></span>
                     </div>
 
-                    <!-- Data, Instituição e Doador -->
-                    <div class="secao-form-card">
-
-                        <div class="mb-3">
-                            <label asp-for="IdInstituicao" class="secao-form-label"></label>
-                            <input asp-for="IdInstituicao" type="number" class="campo-controle" />
-                            <span asp-validation-for="IdInstituicao" class="text-danger"></span>
-                        </div>
-
-                        <div>
-                            <label asp-for="IdDoador" class="secao-form-label"></label>
-                            <input asp-for="IdDoador" type="number" class="campo-controle" />
-                            <span asp-validation-for="IdDoador" class="text-danger"></span>
-                        </div>
-                    </div>
+                    @* Data, IdInstituicao e IdDoador são definidos no servidor (AvaliacaoController.Create).
+                       Não são enviados pelo formulário. *@
 
                     <div class="acoes-formulario">
                         <button type="submit" id="btnPublicar" class="btn-publicar ativo">Publicar avaliação</button>

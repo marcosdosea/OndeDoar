@@ -13,6 +13,8 @@
         <form asp-action="Edit">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="IdInstituicao" />
+            <input type="hidden" asp-for="IdDoador" />
 
             <div class="form-group">
                 <label asp-for="Nota" class="control-label"></label>
@@ -30,18 +32,6 @@
                 <label asp-for="Data" class="control-label"></label>
                 <input type="date" asp-for="Data" class="form-control datepicker" />
                 <span asp-validation-for="Data" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="IdInstituicao" class="control-label"></label>
-                <input asp-for="IdInstituicao" class="form-control" />
-                <span asp-validation-for="IdInstituicao" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="IdDoador" class="control-label"></label>
-                <input asp-for="IdDoador" class="form-control" />
-                <span asp-validation-for="IdDoador" class="text-danger"></span>
             </div>
 
             <div class="form-group">
