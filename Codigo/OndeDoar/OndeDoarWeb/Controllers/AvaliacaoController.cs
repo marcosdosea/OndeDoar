@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using OndeDoarWeb.Mapper;
 using OndeDoarWeb.Models;
+using Service;
 
 namespace OndeDoarWeb.Controllers
 {
@@ -42,8 +43,10 @@ namespace OndeDoarWeb.Controllers
         public ActionResult Details(int id)
         {
             var avaliacao = avaliacaoService.Get(id);
-            var avaliacaoViewModel = avaliacao != null ? AvaliacaoMapper.ToViewModel(avaliacao) : new AvaliacaoViewModel();
-            return View(avaliacaoViewModel);
+            if (avaliacao == null)
+                return NotFound();
+
+            return View(AvaliacaoMapper.ToViewModel(avaliacao));
         }
 
         // GET: AvaliacaoController/Create
@@ -63,17 +66,30 @@ namespace OndeDoarWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(AvaliacaoViewModel avaliacaoViewModel)
         {
+            // Data e vínculos são definidos no servidor: o formulário não os envia
+            // e o cliente não deve decidir quem avalia nem qual instituição.
+            avaliacaoViewModel.Data = DateTime.Now;
+            avaliacaoViewModel.IdInstituicao = ObterIdInstituicao();
+            avaliacaoViewModel.IdDoador = ObterIdDoador();
+
+            // Esses campos chegaram zerados do formulário e já geraram erros de
+            // validação no binding; como agora estão preenchidos, descartamos os erros.
+            ModelState.Remove(nameof(AvaliacaoViewModel.Data));
+            ModelState.Remove(nameof(AvaliacaoViewModel.IdInstituicao));
+            ModelState.Remove(nameof(AvaliacaoViewModel.IdDoador));
+
             if (ModelState.IsValid)
             {
-                // Data e vínculos são definidos no servidor: o formulário não os envia
-                // e o cliente não deve decidir quem avalia nem qual instituição.
-                avaliacaoViewModel.Data = DateTime.Now;
-                avaliacaoViewModel.IdInstituicao = ObterIdInstituicao();
-                avaliacaoViewModel.IdDoador = ObterIdDoador();
-
-                var avaliacao = AvaliacaoMapper.ToEntity(avaliacaoViewModel);
-                avaliacaoService.Create(avaliacao);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    var avaliacao = AvaliacaoMapper.ToEntity(avaliacaoViewModel);
+                    avaliacaoService.Create(avaliacao);
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (ServiceException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                }
             }
             return View(avaliacaoViewModel);
         }
@@ -82,8 +98,10 @@ namespace OndeDoarWeb.Controllers
         public ActionResult Edit(int id)
         {
             var avaliacao = avaliacaoService.Get(id);
-            var avaliacaoViewModel = avaliacao != null ? AvaliacaoMapper.ToViewModel(avaliacao) : new AvaliacaoViewModel();
-            return View(avaliacaoViewModel);
+            if (avaliacao == null)
+                return NotFound();
+
+            return View(AvaliacaoMapper.ToViewModel(avaliacao));
         }
 
         // POST: AvaliacaoController/Edit/5
@@ -91,11 +109,34 @@ namespace OndeDoarWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Edit(AvaliacaoViewModel avaliacaoViewModel)
         {
+            var avaliacao = avaliacaoService.Get(avaliacaoViewModel.Id);
+            if (avaliacao == null)
+                return NotFound();
+
+            // Data, instituição e doador não são editáveis: sempre vêm do registro salvo.
+            avaliacaoViewModel.Data = avaliacao.Data;
+            avaliacaoViewModel.IdInstituicao = avaliacao.IdInstituicao;
+            avaliacaoViewModel.IdDoador = avaliacao.IdDoador;
+
+            ModelState.Remove(nameof(AvaliacaoViewModel.Data));
+            ModelState.Remove(nameof(AvaliacaoViewModel.IdInstituicao));
+            ModelState.Remove(nameof(AvaliacaoViewModel.IdDoador));
+
             if (ModelState.IsValid)
             {
-                var avaliacao = AvaliacaoMapper.ToEntity(avaliacaoViewModel);
-                avaliacaoService.Edit(avaliacao);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    // Atualiza somente o que o usuário pode alterar.
+                    avaliacao.Nota = avaliacaoViewModel.Nota;
+                    avaliacao.Comentario = avaliacaoViewModel.Comentario;
+
+                    avaliacaoService.Edit(avaliacao);
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (ServiceException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                }
             }
             return View(avaliacaoViewModel);
         }
@@ -104,8 +145,10 @@ namespace OndeDoarWeb.Controllers
         public ActionResult Delete(int id)
         {
             var avaliacao = avaliacaoService.Get(id);
-            var avaliacaoViewModel = avaliacao != null ? AvaliacaoMapper.ToViewModel(avaliacao) : new AvaliacaoViewModel();
-            return View(avaliacaoViewModel);
+            if (avaliacao == null)
+                return NotFound();
+
+            return View(AvaliacaoMapper.ToViewModel(avaliacao));
         }
 
         // POST: AvaliacaoController/Delete/5
