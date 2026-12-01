@@ -256,4 +256,73 @@ public class AvaliacaoServiceTests
         // Assert
         Assert.IsFalse(resultado);
     }
+
+    [TestMethod]
+    public void Create_QuandoDadosSaoInvalidos_DeveLancarServiceExceptionENaoSalvar()
+    {
+        var avaliacao = new Avaliacao
+        {
+            Nota = 4.0f,
+            Comentario = "Teste",
+            Data = default,
+            IdInstituicao = 10,
+            IdDoador = 100
+        };
+
+        Assert.ThrowsExactly<ServiceException>(() => servicoAvaliacao.Create(avaliacao));
+
+        Assert.AreEqual(3, servicoAvaliacao.GetAll().Count());
+    }
+
+    [TestMethod]
+    public void Edit_QuandoDadosSaoInvalidos_DeveLancarServiceException()
+    {
+        var avaliacao = new Avaliacao
+        {
+            Id = 1,
+            Nota = 9.0f,
+            Comentario = "Teste",
+            Data = new DateTime(2026, 10, 1),
+            IdInstituicao = 10,
+            IdDoador = 100
+        };
+
+        Assert.ThrowsExactly<ServiceException>(() => servicoAvaliacao.Edit(avaliacao));
+    }
+
+    [TestMethod]
+    [DataRow(-0.5f, 10, 100)]
+    [DataRow(5.5f, 10, 100)]
+    [DataRow(4.0f, 0, 100)]
+    [DataRow(4.0f, -1, 100)]
+    [DataRow(4.0f, 10, 0)]
+    [DataRow(4.0f, 10, -1)]
+    public void Validar_QuandoNotaOuVinculosInvalidos_DeveRetornarFalso(float nota, int idInstituicao, int idDoador)
+    {
+        var avaliacao = new Avaliacao
+        {
+            Nota = nota,
+            Comentario = "Teste",
+            Data = new DateTime(2026, 10, 1),
+            IdInstituicao = idInstituicao,
+            IdDoador = idDoador
+        };
+
+        Assert.IsFalse(servicoAvaliacao.Validar(avaliacao));
+    }
+
+    [TestMethod]
+    public void Validar_QuandoDataNaoInformada_DeveRetornarFalso()
+    {
+        var avaliacao = new Avaliacao
+        {
+            Nota = 4.0f,
+            Comentario = "Teste",
+            Data = default,
+            IdInstituicao = 10,
+            IdDoador = 100
+        };
+
+        Assert.IsFalse(servicoAvaliacao.Validar(avaliacao));
+    }
 }

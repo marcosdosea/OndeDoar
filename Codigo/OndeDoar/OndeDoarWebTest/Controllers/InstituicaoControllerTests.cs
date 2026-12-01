@@ -12,12 +12,14 @@ namespace OndeDoarWebTest.Controllers.Tests;
 public class InstituicaoControllerTests
 {
     private Mock<IInstituicaoService> instituicaoServiceMock = null!;
+    private Mock<INecessidadeService> necessidadeServiceMock = null!;
     private InstituicaoController controller = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         instituicaoServiceMock = new Mock<IInstituicaoService>();
+        necessidadeServiceMock = new Mock<INecessidadeService>();
 
         instituicaoServiceMock
             .Setup(service => service.GetAll())
@@ -35,7 +37,9 @@ public class InstituicaoControllerTests
             .Setup(service => service.Get(999))
             .Returns((Instituicao?)null);
 
-        controller = new InstituicaoController(instituicaoServiceMock.Object);
+        controller = new InstituicaoController(
+            instituicaoServiceMock.Object,
+            necessidadeServiceMock.Object);
     }
 
     private static List<Instituicao> ObterInstituicoesDeTeste()

@@ -24,10 +24,12 @@ namespace OndeDoarWeb.Models
 
         [Display(Name = "Instituição")]
         [Required(ErrorMessage = "O campo {0} é obrigatório.")]
+        [Range(1, int.MaxValue, ErrorMessage = "A {0} informada é inválida.")]
         public int IdInstituicao { get; set; }
 
         [Display(Name = "Doador")]
         [Required(ErrorMessage = "O campo {0} é obrigatório.")]
+        [Range(1, int.MaxValue, ErrorMessage = "O {0} informado é inválido.")]
         public int IdDoador { get; set; }
     }
 }
