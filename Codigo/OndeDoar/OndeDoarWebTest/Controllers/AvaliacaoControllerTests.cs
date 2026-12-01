@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using OndeDoarWeb.Controllers;
 using OndeDoarWeb.Models;
+using Service;
 
 namespace OndeDoarWebTest.Controllers.Tests;
 
@@ -197,6 +198,38 @@ public class AvaliacaoControllerTests
     }
 
     [TestMethod]
+    public void Create_QuandoServiceLancaServiceException_DeveRetornarViewComErroNoModelState()
+    {
+        var modelo = CriarModeloDeNovaAvaliacao();
+
+        avaliacaoServiceMock
+            .Setup(service => service.Create(It.IsAny<Avaliacao>()))
+            .Throws(new ServiceException("Os dados da avaliação são inválidos."));
+
+        var resultado = controller.Create(modelo);
+
+        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+        Assert.AreSame(modelo, viewResult.Model);
+        Assert.IsFalse(controller.ModelState.IsValid);
+        Assert.AreEqual("Os dados da avaliação são inválidos.", controller.ModelState[string.Empty]!.Errors[0].ErrorMessage);
+    }
+
+    [TestMethod]
+    public void Create_QuandoVinculosVieramInvalidosDoFormulario_DeveIgnorarOsErrosEDefinirNoServidor()
+    {
+        // Simula o binding real: o formulário não envia IdInstituicao/IdDoador (valor 0 → [Range] falha).
+        controller.ModelState.AddModelError(nameof(AvaliacaoViewModel.IdInstituicao), "inválido");
+        controller.ModelState.AddModelError(nameof(AvaliacaoViewModel.IdDoador), "inválido");
+
+        var modelo = new AvaliacaoViewModel { Nota = 4.0f, Comentario = "Ótimo" };
+
+        var resultado = controller.Create(modelo);
+
+        VerificarRedirecionamentoParaIndex(resultado);
+        avaliacaoServiceMock.Verify(service => service.Create(It.IsAny<Avaliacao>()), Times.Once);
+    }
+
+    [TestMethod]
     public void Edit_QuandoRequisicaoGetEAvaliacaoExiste_DeveRetornarViewComAvaliacao()
     {
         var resultado = controller.Edit(1);
@@ -253,6 +286,23 @@ public class AvaliacaoControllerTests
 
         Assert.IsInstanceOfType<ViewResult>(resultado);
         avaliacaoServiceMock.Verify(service => service.Edit(It.IsAny<Avaliacao>()), Times.Never);
+    }
+
+    [TestMethod]
+    public void Edit_QuandoServiceLancaServiceException_DeveRetornarViewComErroNoModelState()
+    {
+        var modelo = CriarModeloDeAvaliacaoExistente();
+
+        avaliacaoServiceMock
+            .Setup(service => service.Edit(It.IsAny<Avaliacao>()))
+            .Throws(new ServiceException("Os dados da avaliação são inválidos."));
+
+        var resultado = controller.Edit(modelo);
+
+        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+        Assert.AreSame(modelo, viewResult.Model);
+        Assert.IsFalse(controller.ModelState.IsValid);
+        Assert.AreEqual("Os dados da avaliação são inválidos.", controller.ModelState[string.Empty]!.Errors[0].ErrorMessage);
     }
 
     [TestMethod]

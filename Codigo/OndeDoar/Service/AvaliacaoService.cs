@@ -19,10 +19,18 @@ namespace Service
         public int Create(Avaliacao avaliacao)
         {
             if (!Validar(avaliacao))
-                throw new ArgumentException("Os dados da avaliação são inválidos.");
+                throw new ServiceException("Os dados da avaliação são inválidos.");
 
-            context.Add(avaliacao);
-            context.SaveChanges();
+            try
+            {
+                context.Add(avaliacao);
+                context.SaveChanges();
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new ServiceException("Não foi possível salvar a avaliação. Verifique os dados informados.", ex);
+            }
+
             return avaliacao.Id;
         }
 
@@ -39,10 +47,17 @@ namespace Service
         public void Edit(Avaliacao avaliacao)
         {
             if (!Validar(avaliacao))
-                throw new ArgumentException("Os dados da avaliação são inválidos.");
+                throw new ServiceException("Os dados da avaliação são inválidos.");
 
-            context.Update(avaliacao);
-            context.SaveChanges();
+            try
+            {
+                context.Update(avaliacao);
+                context.SaveChanges();
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new ServiceException("Não foi possível atualizar a avaliação. Verifique os dados informados.", ex);
+            }
         }
 
         public Avaliacao? Get(int id)
