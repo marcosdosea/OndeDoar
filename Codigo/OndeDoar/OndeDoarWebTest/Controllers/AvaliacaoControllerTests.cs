@@ -28,6 +28,10 @@ public class AvaliacaoControllerTests
             .Returns(ObterAvaliacaoAlvo());
 
         avaliacaoServiceMock
+    .Setup(service => service.Get(2))
+    .Returns(ObterAvaliacoesDeTeste().First(avaliacao => avaliacao.Id == 2));
+
+        avaliacaoServiceMock
             .Setup(service => service.Get(999))
             .Returns((Avaliacao?)null);
 
@@ -82,16 +86,11 @@ public class AvaliacaoControllerTests
     }
 
     [TestMethod]
-    public void Details_QuandoAvaliacaoNaoExiste_DeveRetornarViewComModeloVazio()
+    public void Details_QuandoAvaliacaoNaoExiste_DeveRetornarNotFound()
     {
         var resultado = controller.Details(999);
 
-        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
-        var avaliacao = Assert.IsInstanceOfType<AvaliacaoViewModel>(viewResult.ViewData.Model);
-
-        Assert.AreEqual(0, avaliacao.Id);
-        Assert.AreEqual(0.0f, avaliacao.Nota);
-
+        Assert.IsInstanceOfType<NotFoundResult>(resultado);
         avaliacaoServiceMock.Verify(service => service.Get(999), Times.Once);
     }
 
@@ -244,22 +243,27 @@ public class AvaliacaoControllerTests
     }
 
     [TestMethod]
-    public void Edit_QuandoRequisicaoGetEAvaliacaoNaoExiste_DeveRetornarViewComModeloVazio()
+    public void Edit_QuandoRequisicaoGetEAvaliacaoNaoExiste_DeveRetornarNotFound()
     {
         var resultado = controller.Edit(999);
 
-        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
-        var avaliacao = Assert.IsInstanceOfType<AvaliacaoViewModel>(viewResult.ViewData.Model);
-
-        Assert.AreEqual(0, avaliacao.Id);
-
+        Assert.IsInstanceOfType<NotFoundResult>(resultado);
         avaliacaoServiceMock.Verify(service => service.Get(999), Times.Once);
     }
 
     [TestMethod]
-    public void Edit_QuandoModeloValido_DeveAtualizarAvaliacaoERedirecionarParaIndex()
+    public void Edit_QuandoModeloValido_DeveAtualizarApenasNotaEComentario()
     {
-        var modelo = CriarModeloDeAvaliacaoExistente();
+        // O cliente tenta alterar também Data, Instituição e Doador.
+        var modelo = new AvaliacaoViewModel
+        {
+            Id = 2,
+            Nota = 2.0f,
+            Comentario = "Comentário atualizado",
+            Data = new DateTime(2030, 1, 1),
+            IdInstituicao = 999,
+            IdDoador = 999
+        };
         Avaliacao? avaliacaoEditada = null;
 
         avaliacaoServiceMock
@@ -271,8 +275,16 @@ public class AvaliacaoControllerTests
         VerificarRedirecionamentoParaIndex(resultado);
 
         Assert.IsNotNull(avaliacaoEditada);
-        Assert.AreEqual(modelo.Id, avaliacaoEditada.Id);
-        Assert.AreEqual(modelo.Nota, avaliacaoEditada.Nota);
+        Assert.AreEqual(2, avaliacaoEditada.Id);
+
+        // Campos editáveis
+        Assert.AreEqual(2.0f, avaliacaoEditada.Nota);
+        Assert.AreEqual("Comentário atualizado", avaliacaoEditada.Comentario);
+
+        // Campos preservados do registro salvo (Id 2 no mock)
+        Assert.AreEqual(new DateTime(2026, 10, 5), avaliacaoEditada.Data);
+        Assert.AreEqual(11, avaliacaoEditada.IdInstituicao);
+        Assert.AreEqual(101, avaliacaoEditada.IdDoador);
 
         avaliacaoServiceMock.Verify(service => service.Edit(It.IsAny<Avaliacao>()), Times.Once);
     }
@@ -285,6 +297,18 @@ public class AvaliacaoControllerTests
         var resultado = controller.Edit(CriarModeloDeAvaliacaoExistente());
 
         Assert.IsInstanceOfType<ViewResult>(resultado);
+        avaliacaoServiceMock.Verify(service => service.Edit(It.IsAny<Avaliacao>()), Times.Never);
+    }
+
+    [TestMethod]
+    public void Edit_QuandoRequisicaoPostEAvaliacaoNaoExiste_DeveRetornarNotFoundSemAtualizar()
+    {
+        var modelo = CriarModeloDeAvaliacaoExistente();
+        modelo.Id = 999;
+
+        var resultado = controller.Edit(modelo);
+
+        Assert.IsInstanceOfType<NotFoundResult>(resultado);
         avaliacaoServiceMock.Verify(service => service.Edit(It.IsAny<Avaliacao>()), Times.Never);
     }
 
@@ -320,15 +344,11 @@ public class AvaliacaoControllerTests
     }
 
     [TestMethod]
-    public void Delete_QuandoRequisicaoGetEAvaliacaoNaoExiste_DeveRetornarViewComModeloVazio()
+    public void Delete_QuandoRequisicaoGetEAvaliacaoNaoExiste_DeveRetornarNotFound()
     {
         var resultado = controller.Delete(999);
 
-        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
-        var avaliacao = Assert.IsInstanceOfType<AvaliacaoViewModel>(viewResult.ViewData.Model);
-
-        Assert.AreEqual(0, avaliacao.Id);
-
+        Assert.IsInstanceOfType<NotFoundResult>(resultado);
         avaliacaoServiceMock.Verify(service => service.Get(999), Times.Once);
     }
 

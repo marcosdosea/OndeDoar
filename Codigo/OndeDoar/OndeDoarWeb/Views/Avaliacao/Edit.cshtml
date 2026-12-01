@@ -13,8 +13,6 @@
         <form asp-action="Edit">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="IdInstituicao" />
-            <input type="hidden" asp-for="IdDoador" />
 
             <div class="form-group">
                 <label asp-for="Nota" class="control-label"></label>
@@ -30,8 +28,7 @@
 
             <div class="form-group">
                 <label asp-for="Data" class="control-label"></label>
-                <input type="date" asp-for="Data" class="form-control datepicker" />
-                <span asp-validation-for="Data" class="text-danger"></span>
+                <input type="text" class="form-control" value="@Model.Data.ToString("dd/MM/yyyy")" readonly />
             </div>
 
             <div class="form-group">
