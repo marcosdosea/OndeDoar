@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using OndeDoarWeb.Mapper;
 using OndeDoarWeb.Models;
+using Service;
 
 namespace OndeDoarWeb.Controllers
 {
@@ -63,17 +64,27 @@ namespace OndeDoarWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(AvaliacaoViewModel avaliacaoViewModel)
         {
+
+            avaliacaoViewModel.Data = DateTime.Now;
+            avaliacaoViewModel.IdInstituicao = ObterIdInstituicao();
+            avaliacaoViewModel.IdDoador = ObterIdDoador();
+
+            ModelState.Remove(nameof(AvaliacaoViewModel.Data));
+            ModelState.Remove(nameof(AvaliacaoViewModel.IdInstituicao));
+            ModelState.Remove(nameof(AvaliacaoViewModel.IdDoador));
+
             if (ModelState.IsValid)
             {
-                // Data e vínculos são definidos no servidor: o formulário não os envia
-                // e o cliente não deve decidir quem avalia nem qual instituição.
-                avaliacaoViewModel.Data = DateTime.Now;
-                avaliacaoViewModel.IdInstituicao = ObterIdInstituicao();
-                avaliacaoViewModel.IdDoador = ObterIdDoador();
-
-                var avaliacao = AvaliacaoMapper.ToEntity(avaliacaoViewModel);
-                avaliacaoService.Create(avaliacao);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    var avaliacao = AvaliacaoMapper.ToEntity(avaliacaoViewModel);
+                    avaliacaoService.Create(avaliacao);
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (ServiceException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                }
             }
             return View(avaliacaoViewModel);
         }
@@ -93,9 +104,16 @@ namespace OndeDoarWeb.Controllers
         {
             if (ModelState.IsValid)
             {
-                var avaliacao = AvaliacaoMapper.ToEntity(avaliacaoViewModel);
-                avaliacaoService.Edit(avaliacao);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    var avaliacao = AvaliacaoMapper.ToEntity(avaliacaoViewModel);
+                    avaliacaoService.Edit(avaliacao);
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (ServiceException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                }
             }
             return View(avaliacaoViewModel);
         }
