@@ -1,0 +1,145 @@
+@model IEnumerable<Core.Instituicao>
+
+@{
+    ViewData["Title"] = "Buscar Instituições";
+    ViewData["OcultarLayoutPadrao"] = true;
+    Layout = null;
+
+    var categoria = ViewBag.Categoria as string;
+
+    var titulo = string.IsNullOrWhiteSpace(categoria)
+        ? "Onde doar?"
+        : $"Onde doar {categoria.ToLowerInvariant()}?";
+
+    var descricao = string.IsNullOrWhiteSpace(categoria)
+        ? "Encontre instituições que possuem necessidades ativas e precisam da sua ajuda."
+        : $"Encontre instituições com necessidades ativas na categoria {categoria}.";
+}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Instituições - OndeDoar</title>
+
+    <link rel="stylesheet" href="~/css/Doador-ListarInstituicao.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <header class="cabecalho">
+        <a asp-controller="Doador" asp-action="PrincipalUsuario" class="logo">
+            <span class="logo-icone">
+                <i class="fa-solid fa-hand-holding-heart"></i>
+            </span>
+            <span>OndeDoar</span>
+        </a>
+
+        <nav class="menu">
+            <a asp-controller="Doador" asp-action="PrincipalUsuario" class="ativo">Início</a>
+            <a href="#">Sobre nós</a>
+        </nav>
+
+        <a asp-controller="Doador"
+           asp-action="ListarInstituicoes"
+           class="botao-comecar">
+            Começar a doar
+        </a>
+    </header>
+
+    <main class="container">
+
+        <div class="breadcrumb">
+            <i class="fa-solid fa-house"></i>
+            <i class="fa-solid fa-chevron-right"></i>
+            <a asp-controller="Doador" asp-action="PrincipalUsuario">Início</a>
+            <i class="fa-solid fa-chevron-right"></i>
+            <span>Buscar instituições</span>
+        </div>
+
+        <section class="area-busca">
+
+            <div class="introducao">
+                <h1>@titulo</h1>
+                <p>@descricao</p>
+            </div>
+
+        </section>
+
+        <div class="resultado">
+            <span>
+                @(Model?.Count() ?? 0)
+                instituições encontradas
+            </span>
+        </div>
+
+        <section class="lista-instituicoes">
+
+            @if (Model != null && Model.Any())
+            {
+                foreach (var instituicao in Model)
+                {
+                    <article class="card-instituicao">
+
+                        <div class="imagem-instituicao">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+
+                        <div class="informacoes-instituicao">
+                            <h2>@instituicao.NomeFantasia</h2>
+
+                            <p>
+                                Instituição com necessidades ativas
+                                cadastradas no OndeDoar.
+                            </p>
+
+                            <span class="endereco">
+                                <i class="fa-solid fa-location-dot"></i>
+                                @instituicao.Cidade, @instituicao.Estado
+                            </span>
+                        </div>
+
+                        <div class="categoria">
+                            @(string.IsNullOrWhiteSpace(categoria)
+                                ? "Necessidades ativas"
+                                : categoria)
+                        </div>
+
+                        <div class="acao">
+                            <a asp-controller="Instituicao"
+                               asp-action="PerfilPublico"
+                               asp-route-id="@instituicao.Id">
+                                Ver detalhes
+                            </a>
+                        </div>
+
+                    </article>
+                }
+            }
+            else
+            {
+                <div class="sem-resultados">
+                    <i class="fa-solid fa-heart-circle-xmark"></i>
+
+                    <h2>Nenhuma instituição encontrada</h2>
+
+                    <p>
+                        Não encontramos instituições com necessidades
+                        ativas nesta categoria no momento.
+                    </p>
+
+                    <a asp-controller="Doador"
+                       asp-action="PrincipalUsuario">
+                        Voltar ao início
+                    </a>
+                </div>
+            }
+
+        </section>
+
+    </main>
+
+</body>
+</html>
