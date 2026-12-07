@@ -4,16 +4,25 @@ using Mapster;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Models;
+using Service;
 
 namespace OndeDoarWeb.Controllers
 {
     public class DoadorController : Controller
     {
+        private readonly IInstituicaoService _instituicaoService;
+        private readonly INecessidadeService _necessidadeService;
+
         IDoadorService _doadorService;
 
-        public DoadorController(IDoadorService doadorService)
+        public DoadorController(
+     IDoadorService doadorService,
+     IInstituicaoService instituicaoService,
+     INecessidadeService necessidadeService)
         {
             _doadorService = doadorService;
+            _instituicaoService = instituicaoService;
+            _necessidadeService = necessidadeService;
         }
 
 
@@ -88,6 +97,33 @@ namespace OndeDoarWeb.Controllers
         {
             _doadorService.Remover(id);
             return RedirectToAction(nameof(Index));
+        }
+
+        public ActionResult ListarInstituicoes(string? categoria)
+        {
+            var necessidades = _necessidadeService.GetAll()
+                .Where(n => n.Status != null &&
+                            n.Status.Length > 0 &&
+                            n.Status[0] == 1);
+
+            if (!string.IsNullOrWhiteSpace(categoria))
+            {
+                necessidades = necessidades
+                    .Where(n => n.Categoria.ToLower() == categoria.Trim().ToLower());
+            }
+
+            var idsInstituicoes = necessidades
+                .Select(n => n.IdInstituicao)
+                .Distinct()
+                .ToList();
+
+            var instituicoes = _instituicaoService.GetAll()
+                .Where(i => idsInstituicoes.Contains(i.Id))
+                .ToList();
+
+            ViewBag.Categoria = categoria;
+
+            return View("Doador-ListarInstituicao", instituicoes);
         }
 
         // POST: PrincipalUsuario

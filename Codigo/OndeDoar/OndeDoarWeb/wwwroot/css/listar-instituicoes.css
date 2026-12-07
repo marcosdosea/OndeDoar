@@ -1,0 +1,376 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #FCFAF5;
+    color: #333333;
+    font-family: Arial, sans-serif;
+}
+
+/* CABEÇALHO */
+
+.cabecalho {
+    width: 100%;
+    min-height: 85px;
+    padding: 20px 8%;
+    background-color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #092D20;
+    font-size: 27px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.logo-icone {
+    color: #F04D35;
+    font-size: 30px;
+}
+
+.logo-destaque {
+    color: #F04D35;
+}
+
+.menu {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+}
+
+    .menu a {
+        color: #092D20;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+        .menu a:hover {
+            color: #F04D35;
+        }
+
+/* APRESENTAÇÃO */
+
+.apresentacao {
+    padding: 75px 8%;
+    background-color: #092D20;
+    color: #FFFFFF;
+}
+
+.apresentacao-conteudo {
+    max-width: 850px;
+}
+
+.subtitulo {
+    display: block;
+    margin-bottom: 15px;
+    color: #F04D35;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.apresentacao h1 {
+    max-width: 700px;
+    margin-bottom: 20px;
+    font-family: Georgia, serif;
+    font-size: 43px;
+    line-height: 1.2;
+}
+
+    .apresentacao h1 span {
+        color: #F04D35;
+    }
+
+.apresentacao p {
+    max-width: 600px;
+    color: #E5EAE6;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* LISTAGEM */
+
+.secao-instituicoes {
+    padding: 65px 8%;
+}
+
+.titulo-secao {
+    margin-bottom: 30px;
+}
+
+    .titulo-secao h2 {
+        margin-bottom: 12px;
+        color: #092D20;
+        font-family: Georgia, serif;
+        font-size: 32px;
+    }
+
+    .titulo-secao p {
+        color: #666666;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+/* FILTROS */
+
+.filtros {
+    margin-bottom: 30px;
+    padding: 18px 22px;
+    background-color: #FFFFFF;
+    border: 1px solid #E9E5DC;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.filtro-atual {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #666666;
+    font-size: 14px;
+}
+
+    .filtro-atual strong {
+        padding: 7px 13px;
+        background-color: #FCE8E3;
+        border-radius: 20px;
+        color: #D8432E;
+        font-size: 13px;
+    }
+
+.botao-todas {
+    padding: 11px 18px;
+    background-color: #092D20;
+    border-radius: 7px;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+    .botao-todas:hover {
+        background-color: #174D38;
+    }
+
+/* CARDS */
+
+.lista-instituicoes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.card-instituicao {
+    background-color: #FFFFFF;
+    border: 1px solid #EAE6DD;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+    .card-instituicao:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(9, 45, 32, 0.10);
+    }
+
+.card-topo {
+    padding: 20px;
+    background-color: #F5F3EB;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.icone-instituicao {
+    width: 45px;
+    height: 45px;
+    background-color: #092D20;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 23px;
+}
+
+.status {
+    padding: 7px 10px;
+    background-color: #E5F1E9;
+    border-radius: 20px;
+    color: #23633F;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.card-conteudo {
+    padding: 22px;
+}
+
+    .card-conteudo h3 {
+        margin-bottom: 12px;
+        color: #092D20;
+        font-family: Georgia, serif;
+        font-size: 21px;
+        overflow-wrap: anywhere;
+    }
+
+.localizacao {
+    margin-bottom: 20px;
+    color: #777777;
+    font-size: 13px;
+}
+
+    .localizacao span {
+        color: #F04D35;
+        font-size: 18px;
+    }
+
+.informacoes {
+    padding-top: 15px;
+    border-top: 1px solid #EEEEEE;
+}
+
+    .informacoes p {
+        margin-bottom: 12px;
+        color: #666666;
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .informacoes strong {
+        color: #092D20;
+    }
+
+.card-rodape {
+    padding: 0 22px 22px;
+}
+
+.botao-detalhes {
+    width: 100%;
+    padding: 13px;
+    background-color: #F04D35;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+    .botao-detalhes:hover {
+        background-color: #D83C27;
+    }
+
+    .botao-detalhes span {
+        font-size: 18px;
+    }
+
+/* LISTA VAZIA */
+
+.sem-instituicoes {
+    padding: 55px 20px;
+    background-color: #FFFFFF;
+    border: 1px solid #EAE6DD;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.icone-vazio {
+    margin-bottom: 15px;
+    color: #F04D35;
+    font-size: 45px;
+}
+
+.sem-instituicoes h3 {
+    margin-bottom: 12px;
+    color: #092D20;
+    font-family: Georgia, serif;
+    font-size: 23px;
+}
+
+.sem-instituicoes p {
+    margin-bottom: 25px;
+    color: #777777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* RODAPÉ */
+
+footer {
+    padding: 25px 8%;
+    background-color: #092D20;
+    color: #FFFFFF;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1000px) {
+    .lista-instituicoes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .cabecalho {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .menu {
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .apresentacao {
+        padding: 55px 7%;
+    }
+
+        .apresentacao h1 {
+            font-size: 32px;
+        }
+
+    .secao-instituicoes {
+        padding: 45px 6%;
+    }
+
+    .titulo-secao h2 {
+        font-size: 27px;
+    }
+
+    .filtros {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .lista-instituicoes {
+        grid-template-columns: 1fr;
+    }
+}

@@ -23,7 +23,9 @@
             <a href="#sobre">Sobre nós</a>
         </nav>
 
-        <a asp-controller="Instituicao" asp-action="Index" class="header-button">
+        <a asp-controller="Doador"
+           asp-action="ListarInstituicoes"
+           class="header-button">
             Começar a doar
         </a>
     </div>
@@ -40,8 +42,8 @@
                 e faça a diferença.
             </p>
 
-            <a asp-controller="Instituicao"
-               asp-action="Index"
+            <a asp-controller="Doador"
+               asp-action="ListarInstituicoes"
                class="primary-button">
                 Encontrar onde doar
             </a>
@@ -64,8 +66,8 @@
 
                 <p>Roupas em bom estado podem aquecer e transformar vidas.</p>
 
-                <a asp-controller="Instituicao"
-                   asp-action="BuscarPublico"
+                <a asp-controller="Doador"
+                   asp-action="ListarInstituicoes"
                    asp-route-categoria="Roupas">
                     Quero doar roupas <span>→</span>
                 </a>
@@ -86,8 +88,8 @@
 
                 <p>Alimentos não perecíveis levam esperança para quem mais precisa.</p>
 
-                <a asp-controller="Instituicao"
-                   asp-action="BuscarPublico"
+                <a asp-controller="Doador"
+                   asp-action="ListarInstituicoes"
                    asp-route-categoria="Alimentos">
                     Quero doar alimentos <span>→</span>
                 </a>
@@ -107,9 +109,9 @@
 
                 <p>Itens de higiene e saúde promovem dignidade e bem-estar.</p>
 
-                <a asp-controller="Instituicao"
-                   asp-action="BuscarPublico"
-                   asp-route-categoria="HigieneSaude">
+                <a asp-controller="Doador"
+                   asp-action="ListarInstituicoes"
+                   asp-route-categoria="Higiene e Saúde">
                     Quero doar itens <span>→</span>
                 </a>
             </article>

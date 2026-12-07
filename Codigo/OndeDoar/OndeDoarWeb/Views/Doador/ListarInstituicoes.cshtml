@@ -1,0 +1,195 @@
+﻿@model IEnumerable<OndeDoarWeb.Models.InstituicaoViewModel>
+
+@{
+    ViewData["Title"] = "Listar Instituições";
+    Layout = null;
+
+    var categoria = ViewData["Categoria"] as string;
+}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listar Instituições - OndeDoar</title>
+
+    <link rel="stylesheet" href="~/css/listar-instituicoes.css" />
+</head>
+
+<body>
+
+    <header class="cabecalho">
+        <a href="#" class="logo">
+            <span class="logo-icone">♥</span>
+            <span>Onde<span class="logo-destaque">Doar</span></span>
+        </a>
+
+        <nav class="menu">
+            <a asp-controller="Doador"
+               asp-action="PrincipalUsuario">Início</a>
+
+            <a href="#instituicoes">Instituições</a>
+
+            <a href="#sobre">Sobre nós</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="apresentacao">
+            <div class="apresentacao-conteudo">
+                <span class="subtitulo">FAÇA A DIFERENÇA</span>
+
+                <h1>
+                    Encontre uma instituição
+                    <span>para fazer sua doação.</span>
+                </h1>
+
+                <p>
+                    Conheça instituições que precisam da sua ajuda
+                    e descubra onde sua doação pode transformar vidas.
+                </p>
+            </div>
+        </section>
+
+        <section class="secao-instituicoes" id="instituicoes">
+
+            <div class="titulo-secao">
+                <div>
+                    <span class="subtitulo">ONDE SUA AJUDA CHEGA</span>
+
+                    <h2>Instituições disponíveis</h2>
+
+                    <p>
+                        Confira as instituições cadastradas e escolha
+                        onde deseja contribuir.
+                    </p>
+                </div>
+            </div>
+
+            <div class="filtros">
+
+                <div class="filtro-atual">
+                    <span>Filtro aplicado:</span>
+
+                    @if (!string.IsNullOrWhiteSpace(categoria))
+                    {
+                        <strong>@categoria</strong>
+                    }
+                    else
+                    {
+                        <strong>Todas as categorias</strong>
+                    }
+                </div>
+
+                <a asp-controller="Instituicao"
+                   asp-action="ListarInstituicoes"
+                   class="botao-todas">
+                    Ver todas
+                </a>
+
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="lista-instituicoes">
+
+                    @foreach (var instituicao in Model)
+                    {
+                        <article class="card-instituicao">
+
+                            <div class="card-topo">
+                                <div class="icone-instituicao">
+                                    ♥
+                                </div>
+
+                                <span class="status">
+                                    Instituição cadastrada
+                                </span>
+                            </div>
+
+                            <div class="card-conteudo">
+
+                                <h3>@instituicao.NomeFantasia</h3>
+
+                                <p class="localizacao">
+                                    <span>⌖</span>
+                                    @instituicao.Cidade - @instituicao.Estado
+                                </p>
+
+                                <div class="informacoes">
+
+                                    @if (!string.IsNullOrWhiteSpace(instituicao.Telefone))
+                                    {
+                                        <p>
+                                            <strong>Telefone:</strong>
+                                            @instituicao.Telefone
+                                        </p>
+                                    }
+
+                                    <p>
+                                        <strong>E-mail:</strong>
+                                        @instituicao.Email
+                                    </p>
+
+                                    <p>
+                                        <strong>Funcionamento:</strong>
+                                        @instituicao.HoraAbertura.ToString("HH:mm")
+                                        às
+                                        @instituicao.HoraFechamento.ToString("HH:mm")
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="card-rodape">
+
+                                <a asp-controller="Instituicao"
+                                   asp-action="PerfilPublico"
+                                   asp-route-id="@instituicao.Id"
+                                   class="botao-detalhes">
+                                    Ver instituição
+                                    <span>→</span>
+                                </a>
+
+                            </div>
+
+                        </article>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="sem-instituicoes">
+
+                    <div class="icone-vazio">♥</div>
+
+                    <h3>Nenhuma instituição encontrada</h3>
+
+                    <p>
+                        Não encontramos instituições relacionadas
+                        a essa categoria no momento.
+                    </p>
+
+                    <a asp-controller="Instituicao"
+                       asp-action="ListarInstituicoes"
+                       class="botao-todas">
+                        Ver todas as instituições
+                    </a>
+
+                </div>
+            }
+
+        </section>
+
+    </main>
+
+    <footer id="sobre">
+        <p>♥ OndeDoar — Conectando pessoas a causas que transformam vidas.</p>
+    </footer>
+
+</body>
+</html>
