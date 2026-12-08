@@ -7,6 +7,11 @@ namespace Service
 {
     public class PostagemService : IPostagemService
     {
+        private const int TamanhoMaximoTitulo = 50;
+        private const int TamanhoMaximoDescricao = 250;
+        private const string MensagemFalhaAoSalvar =
+            "Não foi possível salvar a postagem. Verifique se a instituição informada existe e se os dados respeitam os tamanhos máximos.";
+
         private readonly OndeDoarContext context;
 
         public PostagemService(OndeDoarContext context)
@@ -15,21 +20,32 @@ namespace Service
         }
 
         /// <summary>
-        /// Cria um novo postagem no banco de dados e retorna o id do postagem criado.
+        /// Cria uma nova postagem no banco de dados e retorna o id da postagem criada.
         /// </summary>
-        /// <param name="postagem"> O postagem a ser criado. </param>
-        /// <returns> O id do postagem criado. </returns>
+        /// <param name="postagem">A postagem a ser criada.</param>
+        /// <returns>O id da postagem criada.</returns>
+        /// <exception cref="ServiceException">Se os dados forem inválidos ou não puderem ser gravados.</exception>
         public uint Create(Postagem postagem)
         {
-            context.Add(postagem);
-            context.SaveChanges();
+            Validar(postagem);
+
+            try
+            {
+                context.Add(postagem);
+                context.SaveChanges();
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new ServiceException(MensagemFalhaAoSalvar, ex);
+            }
+
             return postagem.Id;
         }
 
         /// <summary>
-        /// Exclui um postagem do banco de dados com base no id fornecido. Se o postagem não for encontrado, nenhuma ação será realizada.
+        /// Exclui a postagem com o id fornecido. Se não existir, nenhuma ação é realizada.
         /// </summary>
-        /// <param name="id"> O id do postagem a ser excluído. </param>
+        /// <param name="id">O id da postagem a ser excluída.</param>
         public void Delete(uint id)
         {
             var postagem = context.Postagems.Find(id);
@@ -41,37 +57,97 @@ namespace Service
         }
 
         /// <summary>
-        /// Atualiza as informações de um postagem existente no banco de dados. Se o postagem não for encontrado, nenhuma ação será realizada.    
+        /// Atualiza uma postagem existente.
         /// </summary>
-        /// <param name="postagem"> O postagem a ser atualizado. </param>
+        /// <param name="postagem">A postagem a ser atualizada.</param>
+        /// <exception cref="ServiceException">Se os dados forem inválidos, a postagem não existir ou não puder ser gravada.</exception>
         public void Edit(Postagem postagem)
         {
-            context.Update(postagem);
-            context.SaveChanges();
+            Validar(postagem);
+
+            bool existe = context.Postagems
+                .AsNoTracking()
+                .Any(p => p.Id == postagem.Id);
+
+            if (!existe)
+                throw new ServiceException("Postagem não encontrada.");
+
+            try
+            {
+                context.Update(postagem);
+                context.SaveChanges();
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new ServiceException(MensagemFalhaAoSalvar, ex);
+            }
         }
 
         /// <summary>
-        /// Obtém um postagem pelo id.
+        /// Obtém uma postagem pelo id (sem rastreamento).
         /// </summary>
-        /// <param name="id">id do postagem</param>
-        /// <returns></returns>
+        /// <param name="id">O id da postagem.</param>
+        /// <returns>A postagem encontrada ou nulo, se ela não existir.</returns>
         public Postagem? Get(uint id)
         {
-            return context.Postagems.Find(id);
+            return context.Postagems.AsNoTracking().FirstOrDefault(p => p.Id == id);
         }
 
         /// <summary>
-        /// Recupera todos os postagemes do banco de dados.
+        /// Recupera todas as postagens, das mais recentes para as mais antigas.
         /// </summary>
-        /// <returns>uma coleção de postagemes</returns>
+        /// <returns>Uma coleção de postagens.</returns>
         public IEnumerable<Postagem> GetAll()
         {
-            return context.Postagems.AsNoTracking();
+            return context.Postagems
+                .AsNoTracking()
+                .OrderByDescending(p => p.Data)
+                .ThenByDescending(p => p.Id)
+                .ToList();
         }
 
+        /// <summary>
+        /// Busca postagens cujo título começa com o texto informado.
+        /// Texto nulo ou vazio retorna todas as postagens.
+        /// </summary>
+        /// <param name="titulo">Início do título.</param>
+        /// <returns>Uma coleção de postagens.</returns>
         public IEnumerable<Postagem> GetByTitulo(string titulo)
         {
-            return context.Postagems.Where(a => a.Titulo.StartsWith(titulo)).AsNoTracking();
+            if (string.IsNullOrWhiteSpace(titulo))
+                return GetAll();
+
+            var termo = titulo.Trim();
+
+            return context.Postagems
+                .AsNoTracking()
+                .Where(p => p.Titulo.StartsWith(termo))
+                .OrderByDescending(p => p.Data)
+                .ThenByDescending(p => p.Id)
+                .ToList();
+        }
+
+        private static void Validar(Postagem postagem)
+        {
+            ArgumentNullException.ThrowIfNull(postagem);
+
+            if (string.IsNullOrWhiteSpace(postagem.Titulo))
+                throw new ServiceException("O título da postagem é obrigatório.");
+
+            if (postagem.Titulo.Length > TamanhoMaximoTitulo)
+                throw new ServiceException($"O título da postagem deve ter no máximo {TamanhoMaximoTitulo} caracteres.");
+
+            if (string.IsNullOrWhiteSpace(postagem.Descricao))
+                throw new ServiceException("A descrição da postagem é obrigatória.");
+
+            if (postagem.Descricao.Length > TamanhoMaximoDescricao)
+                throw new ServiceException($"A descrição da postagem deve ter no máximo {TamanhoMaximoDescricao} caracteres.");
+
+            if (postagem.InstituicaoId <= 0)
+                throw new ServiceException("A instituição da postagem deve ser informada.");
+
+            if (postagem.Data == default)
+                throw new ServiceException("A data da postagem é obrigatória.");
         }
     }
 }
