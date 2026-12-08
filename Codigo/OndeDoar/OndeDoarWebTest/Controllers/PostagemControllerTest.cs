@@ -4,12 +4,17 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using OndeDoarWeb.Controllers;
 using OndeDoarWeb.Models;
+using Service;
 
 namespace OndeDoarWebTest.Controllers.Tests;
 
 [TestClass]
 public class PostagemControllerTests
 {
+    // Mesmo valor da constante provisória do PostagemController.
+    // Quando o login (CSU01) existir, este teste passa a simular a instituição autenticada.
+    private const int IdInstituicaoAtual = 1;
+
     private Mock<IPostagemService> postagemServiceMock = null!;
     private PostagemController controller = null!;
 
@@ -24,7 +29,16 @@ public class PostagemControllerTests
 
         postagemServiceMock
             .Setup(service => service.Get(1))
-            .Returns(ObterPostagemAlvo());
+            .Returns(ObterPostagensDeTeste().First(p => p.Id == 1));
+
+        postagemServiceMock
+            .Setup(service => service.Get(2))
+            .Returns(ObterPostagensDeTeste().First(p => p.Id == 2));
+
+        // Postagem que pertence a outra instituição.
+        postagemServiceMock
+            .Setup(service => service.Get(3))
+            .Returns(ObterPostagensDeTeste().First(p => p.Id == 3));
 
         postagemServiceMock
             .Setup(service => service.Get(999))
@@ -33,19 +47,21 @@ public class PostagemControllerTests
         controller = new PostagemController(postagemServiceMock.Object);
     }
 
+    // ---------- Index ----------
+
     [TestMethod]
-    public void Index_QuandoChamado_DeveRetornarViewComTodasAsPostagens()
+    public void Index_QuandoChamado_DeveRetornarSomentePostagensDaInstituicao()
     {
         var resultado = controller.Index();
 
         var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
-        var postagens = Assert.IsInstanceOfType<IEnumerable<PostagemViewModel>>(viewResult.ViewData.Model);
+        var postagens = Assert.IsInstanceOfType<IEnumerable<PostagemViewModel>>(viewResult.ViewData.Model).ToList();
 
-        Assert.AreEqual(3, postagens.Count());
-
-        var primeiraPostagem = postagens.First();
-        Assert.AreEqual(1u, primeiraPostagem.Id);
-        Assert.AreEqual("Campanha de Alimentos", primeiraPostagem.Titulo);
+        Assert.HasCount(2, postagens);
+        CollectionAssert.AreEquivalent(
+            new uint[] { 1, 2 },
+            postagens.Select(p => p.Id).ToList());
+        Assert.AreEqual("Campanha de Alimentos", postagens.First(p => p.Id == 1).Titulo);
 
         postagemServiceMock.Verify(service => service.GetAll(), Times.Once);
     }
@@ -62,9 +78,10 @@ public class PostagemControllerTests
         var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
         var postagens = Assert.IsInstanceOfType<IEnumerable<PostagemViewModel>>(viewResult.ViewData.Model);
 
-        Assert.IsFalse(postagens.Any());
-        postagemServiceMock.Verify(service => service.GetAll(), Times.Once);
+        Assert.IsEmpty(postagens);
     }
+
+    // ---------- Details ----------
 
     [TestMethod]
     public void Details_QuandoPostagemExiste_DeveRetornarViewComPostagem()
@@ -81,18 +98,18 @@ public class PostagemControllerTests
     }
 
     [TestMethod]
-    public void Details_QuandoPostagemNaoExiste_DeveRetornarViewComModeloVazio()
+    public void Details_QuandoPostagemNaoExiste_DeveRetornarNotFound()
     {
-        var resultado = controller.Details(999);
-
-        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
-        var postagem = Assert.IsInstanceOfType<PostagemViewModel>(viewResult.ViewData.Model);
-
-        Assert.AreEqual(0u, postagem.Id);
-        Assert.IsNull(postagem.Titulo);
-
-        postagemServiceMock.Verify(service => service.Get(999), Times.Once);
+        Assert.IsInstanceOfType<NotFoundResult>(controller.Details(999));
     }
+
+    [TestMethod]
+    public void Details_QuandoPostagemEDeOutraInstituicao_DeveRetornarNotFound()
+    {
+        Assert.IsInstanceOfType<NotFoundResult>(controller.Details(3));
+    }
+
+    // ---------- Create ----------
 
     [TestMethod]
     public void Create_QuandoRequisicaoGet_DeveRetornarViewComModeloInicial()
@@ -104,6 +121,7 @@ public class PostagemControllerTests
 
         Assert.AreEqual(0u, postagem.Id);
         Assert.IsFalse(postagem.Data == default);
+        Assert.AreEqual(IdInstituicaoAtual, postagem.InstituicaoId);
     }
 
     [TestMethod]
@@ -121,9 +139,12 @@ public class PostagemControllerTests
         VerificarRedirecionamentoParaIndex(resultado);
 
         Assert.IsNotNull(postagemCriada);
-        Assert.AreEqual(modelo.Id, postagemCriada.Id);
         Assert.AreEqual(modelo.Titulo, postagemCriada.Titulo);
         Assert.AreEqual(modelo.Descricao, postagemCriada.Descricao);
+        Assert.AreEqual(modelo.Data, postagemCriada.Data);
+        // O controller ignora Id e instituição que vieram do formulário.
+        Assert.AreEqual(0u, postagemCriada.Id);
+        Assert.AreEqual(IdInstituicaoAtual, postagemCriada.InstituicaoId);
 
         postagemServiceMock.Verify(service => service.Create(It.IsAny<Postagem>()), Times.Once);
     }
@@ -131,13 +152,31 @@ public class PostagemControllerTests
     [TestMethod]
     public void Create_QuandoModeloInvalido_NaoDeveCriarPostagem()
     {
-        controller.ModelState.AddModelError(nameof(PostagemViewModel.Titulo), "O título é obrigatório.");
+        controller.ModelState.AddModelError(nameof(PostagemViewModel.Titulo), "O campo Título é obrigatório.");
 
         var resultado = controller.Create(CriarModeloDeNovaPostagem());
 
         Assert.IsInstanceOfType<ViewResult>(resultado);
         postagemServiceMock.Verify(service => service.Create(It.IsAny<Postagem>()), Times.Never);
     }
+
+    [TestMethod]
+    public void Create_QuandoServiceLancaServiceException_DeveRetornarViewComErroNoModelState()
+    {
+        postagemServiceMock
+            .Setup(service => service.Create(It.IsAny<Postagem>()))
+            .Throws(new ServiceException("O título da postagem é obrigatório."));
+
+        var resultado = controller.Create(CriarModeloDeNovaPostagem());
+
+        Assert.IsInstanceOfType<ViewResult>(resultado);
+        Assert.IsFalse(controller.ModelState.IsValid);
+        Assert.AreEqual(
+            "O título da postagem é obrigatório.",
+            controller.ModelState[string.Empty]!.Errors[0].ErrorMessage);
+    }
+
+    // ---------- Edit ----------
 
     [TestMethod]
     public void Edit_QuandoRequisicaoGetEPostagemExiste_DeveRetornarViewComPostagem()
@@ -154,16 +193,15 @@ public class PostagemControllerTests
     }
 
     [TestMethod]
-    public void Edit_QuandoRequisicaoGetEPostagemNaoExiste_DeveRetornarViewComModeloVazio()
+    public void Edit_QuandoRequisicaoGetEPostagemNaoExiste_DeveRetornarNotFound()
     {
-        var resultado = controller.Edit(999);
+        Assert.IsInstanceOfType<NotFoundResult>(controller.Edit(999));
+    }
 
-        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
-        var postagem = Assert.IsInstanceOfType<PostagemViewModel>(viewResult.ViewData.Model);
-
-        Assert.AreEqual(0u, postagem.Id);
-
-        postagemServiceMock.Verify(service => service.Get(999), Times.Once);
+    [TestMethod]
+    public void Edit_QuandoRequisicaoGetEPostagemEDeOutraInstituicao_DeveRetornarNotFound()
+    {
+        Assert.IsInstanceOfType<NotFoundResult>(controller.Edit(3));
     }
 
     [TestMethod]
@@ -183,6 +221,7 @@ public class PostagemControllerTests
         Assert.IsNotNull(postagemEditada);
         Assert.AreEqual(modelo.Id, postagemEditada.Id);
         Assert.AreEqual(modelo.Titulo, postagemEditada.Titulo);
+        Assert.AreEqual(IdInstituicaoAtual, postagemEditada.InstituicaoId);
 
         postagemServiceMock.Verify(service => service.Edit(It.IsAny<Postagem>()), Times.Once);
     }
@@ -190,13 +229,52 @@ public class PostagemControllerTests
     [TestMethod]
     public void Edit_QuandoModeloInvalido_NaoDeveAtualizarPostagem()
     {
-        controller.ModelState.AddModelError(nameof(PostagemViewModel.Titulo), "O título é obrigatório.");
+        controller.ModelState.AddModelError(nameof(PostagemViewModel.Titulo), "O campo Título é obrigatório.");
 
         var resultado = controller.Edit(CriarModeloDePostagemExistente());
 
         Assert.IsInstanceOfType<ViewResult>(resultado);
         postagemServiceMock.Verify(service => service.Edit(It.IsAny<Postagem>()), Times.Never);
     }
+
+    [TestMethod]
+    public void Edit_QuandoPostagemNaoExiste_DeveRetornarNotFoundENaoAtualizar()
+    {
+        var modelo = CriarModeloDePostagemExistente();
+        modelo.Id = 999;
+
+        var resultado = controller.Edit(modelo);
+
+        Assert.IsInstanceOfType<NotFoundResult>(resultado);
+        postagemServiceMock.Verify(service => service.Edit(It.IsAny<Postagem>()), Times.Never);
+    }
+
+    [TestMethod]
+    public void Edit_QuandoPostagemEDeOutraInstituicao_DeveRetornarNotFoundENaoAtualizar()
+    {
+        var modelo = CriarModeloDePostagemExistente();
+        modelo.Id = 3;
+
+        var resultado = controller.Edit(modelo);
+
+        Assert.IsInstanceOfType<NotFoundResult>(resultado);
+        postagemServiceMock.Verify(service => service.Edit(It.IsAny<Postagem>()), Times.Never);
+    }
+
+    [TestMethod]
+    public void Edit_QuandoServiceLancaServiceException_DeveRetornarViewComErroNoModelState()
+    {
+        postagemServiceMock
+            .Setup(service => service.Edit(It.IsAny<Postagem>()))
+            .Throws(new ServiceException("Postagem não encontrada."));
+
+        var resultado = controller.Edit(CriarModeloDePostagemExistente());
+
+        Assert.IsInstanceOfType<ViewResult>(resultado);
+        Assert.IsFalse(controller.ModelState.IsValid);
+    }
+
+    // ---------- Delete ----------
 
     [TestMethod]
     public void Delete_QuandoRequisicaoGetEPostagemExiste_DeveRetornarViewComPostagem()
@@ -213,16 +291,15 @@ public class PostagemControllerTests
     }
 
     [TestMethod]
-    public void Delete_QuandoRequisicaoGetEPostagemNaoExiste_DeveRetornarViewComModeloVazio()
+    public void Delete_QuandoRequisicaoGetEPostagemNaoExiste_DeveRetornarNotFound()
     {
-        var resultado = controller.Delete(999);
+        Assert.IsInstanceOfType<NotFoundResult>(controller.Delete(999));
+    }
 
-        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
-        var postagem = Assert.IsInstanceOfType<PostagemViewModel>(viewResult.ViewData.Model);
-
-        Assert.AreEqual(0u, postagem.Id);
-
-        postagemServiceMock.Verify(service => service.Get(999), Times.Once);
+    [TestMethod]
+    public void Delete_QuandoRequisicaoGetEPostagemEDeOutraInstituicao_DeveRetornarNotFound()
+    {
+        Assert.IsInstanceOfType<NotFoundResult>(controller.Delete(3));
     }
 
     [TestMethod]
@@ -235,6 +312,32 @@ public class PostagemControllerTests
         VerificarRedirecionamentoParaIndex(resultado);
         postagemServiceMock.Verify(service => service.Delete(modelo.Id), Times.Once);
     }
+
+    [TestMethod]
+    public void Delete_QuandoRequisicaoPostEPostagemEDeOutraInstituicao_DeveRetornarNotFoundENaoExcluir()
+    {
+        var modelo = CriarModeloDePostagemExistente();
+        modelo.Id = 3;
+
+        var resultado = controller.Delete(modelo);
+
+        Assert.IsInstanceOfType<NotFoundResult>(resultado);
+        postagemServiceMock.Verify(service => service.Delete(It.IsAny<uint>()), Times.Never);
+    }
+
+    [TestMethod]
+    public void Delete_QuandoRequisicaoPostEPostagemNaoExiste_DeveRetornarNotFoundENaoExcluir()
+    {
+        var modelo = CriarModeloDePostagemExistente();
+        modelo.Id = 999;
+
+        var resultado = controller.Delete(modelo);
+
+        Assert.IsInstanceOfType<NotFoundResult>(resultado);
+        postagemServiceMock.Verify(service => service.Delete(It.IsAny<uint>()), Times.Never);
+    }
+
+    // ---------- Auxiliares ----------
 
     private static void VerificarRedirecionamentoParaIndex(ActionResult resultado)
     {
@@ -251,7 +354,7 @@ public class PostagemControllerTests
             Titulo = "Nova Campanha",
             Descricao = "Descrição da nova campanha",
             Data = new DateTime(2026, 11, 9),
-            InstituicaoId = 2
+            InstituicaoId = 99
         };
     }
 
@@ -263,19 +366,7 @@ public class PostagemControllerTests
             Titulo = "Campanha Editada",
             Descricao = "Descrição atualizada",
             Data = new DateTime(2026, 10, 5),
-            InstituicaoId = 1
-        };
-    }
-
-    private static Postagem ObterPostagemAlvo()
-    {
-        return new Postagem
-        {
-            Id = 1,
-            Titulo = "Campanha de Alimentos",
-            Descricao = "Arrecadação de alimentos perecíveis",
-            Data = new DateTime(2026, 10, 1),
-            InstituicaoId = 1
+            InstituicaoId = 99
         };
     }
 
