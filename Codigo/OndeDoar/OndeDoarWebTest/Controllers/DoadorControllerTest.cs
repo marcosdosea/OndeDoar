@@ -13,6 +13,8 @@ namespace OndeDoarWebTests.Controllers
     public class DoadorControllerTests
     {
         private Mock<IDoadorService> mockService = null!;
+        private Mock<IInstituicaoService> instituicaoServiceMock = null!;
+        private Mock<INecessidadeService> necessidadeServiceMock = null!;
         private DoadorController controller = null!;
 
         [TestInitialize]
@@ -32,9 +34,10 @@ namespace OndeDoarWebTests.Controllers
 
             mockService.Setup(service => service.Remover(1));
 
-            controller = new DoadorController(
-                mockService.Object
-            );
+            instituicaoServiceMock = new Mock<IInstituicaoService>();
+            necessidadeServiceMock = new Mock<INecessidadeService>();
+
+            controller = new DoadorController(mockService.Object, instituicaoServiceMock.Object, necessidadeServiceMock.Object);
         }
 
         [TestMethod]

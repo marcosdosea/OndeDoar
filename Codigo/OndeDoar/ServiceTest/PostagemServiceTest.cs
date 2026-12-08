@@ -48,6 +48,7 @@ public class PostagemServiceTests
             });
 
         contexto.SaveChanges();
+        contexto.ChangeTracker.Clear();
 
         servicoPostagem = new PostagemService(contexto);
     }
