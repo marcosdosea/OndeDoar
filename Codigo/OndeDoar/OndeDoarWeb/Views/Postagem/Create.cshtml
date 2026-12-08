@@ -22,7 +22,7 @@
                     Divulgue uma nova campanha de arrecadação, necessidade urgente ou novidade da instituição para os doadores.
                 </p>
 
-                <form asp-action="Create">
+                <form asp-action="Create" method="post">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                     <div class="secao-form-card">
@@ -49,9 +49,8 @@
                             </div>
 
                             <div>
-                                <label asp-for="InstituicaoId" class="secao-form-label">ID da Instituição</label>
-                                <input asp-for="InstituicaoId" type="number" class="campo-controle" placeholder="Ex: 1" />
-                                <span asp-validation-for="InstituicaoId" class="text-danger"></span>
+                                <label class="secao-form-label">Instituição</label>
+                                <input type="text" class="campo-controle" value="Instituição #@Model.InstituicaoId" disabled />
                             </div>
                         </div>
                     </div>

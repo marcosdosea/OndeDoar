@@ -1,12 +1,18 @@
-﻿using Core.Service;
+﻿using Core;
+using Core.Service;
 using Microsoft.AspNetCore.Mvc;
 using OndeDoarWeb.Mapper;
 using OndeDoarWeb.Models;
+using Service;
 
 namespace OndeDoarWeb.Controllers
 {
     public class PostagemController : Controller
     {
+        // Provisório: enquanto o CSU01 (Autenticar Usuário) não existe, usamos uma instituição fixa.
+        // Depois, trocar pelo id da instituição autenticada.
+        private const int IdInstituicaoProvisorio = 1;
+
         private readonly IPostagemService postagemService;
 
         public PostagemController(IPostagemService postagemService)
@@ -14,30 +20,47 @@ namespace OndeDoarWeb.Controllers
             this.postagemService = postagemService;
         }
 
+        private int ObterIdInstituicao()
+        {
+            return IdInstituicaoProvisorio;
+        }
+
+        // Retorna a postagem apenas se ela pertencer à instituição atual.
+        private Postagem? ObterPostagemDaInstituicao(uint id)
+        {
+            var postagem = postagemService.Get(id);
+            if (postagem == null || postagem.InstituicaoId != ObterIdInstituicao())
+                return null;
+
+            return postagem;
+        }
+
         // GET: PostagemController
         public ActionResult Index()
         {
-            var postagens = postagemService.GetAll();
-            var postagensViewModel = PostagemMapper.ToViewModel(postagens);
-            return View(postagensViewModel);
+            var postagens = postagemService.GetAll()
+                .Where(p => p.InstituicaoId == ObterIdInstituicao());
+            return View(PostagemMapper.ToViewModel(postagens));
         }
 
         // GET: PostagemController/Details/5
         public ActionResult Details(uint id)
         {
-            var postagem = postagemService.Get(id);
-            var postagemViewModel = postagem != null ? PostagemMapper.ToViewModel(postagem) : new PostagemViewModel();
-            return View(postagemViewModel);
+            var postagem = ObterPostagemDaInstituicao(id);
+            if (postagem == null)
+                return NotFound();
+
+            return View(PostagemMapper.ToViewModel(postagem));
         }
 
         // GET: PostagemController/Create
         public ActionResult Create()
         {
-            var postagemViewModel = new PostagemViewModel
+            return View(new PostagemViewModel
             {
-                Data = DateTime.Now
-            };
-            return View(postagemViewModel);
+                Data = DateTime.Today,
+                InstituicaoId = ObterIdInstituicao()
+            });
         }
 
         // POST: PostagemController/Create
@@ -45,11 +68,21 @@ namespace OndeDoarWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(PostagemViewModel postagemViewModel)
         {
+            // Id e instituição nunca vêm do formulário.
+            postagemViewModel.Id = 0;
+            postagemViewModel.InstituicaoId = ObterIdInstituicao();
+
             if (ModelState.IsValid)
             {
-                var postagem = PostagemMapper.ToEntity(postagemViewModel);
-                postagemService.Create(postagem);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    postagemService.Create(PostagemMapper.ToEntity(postagemViewModel));
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (ServiceException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                }
             }
             return View(postagemViewModel);
         }
@@ -57,9 +90,11 @@ namespace OndeDoarWeb.Controllers
         // GET: PostagemController/Edit/5
         public ActionResult Edit(uint id)
         {
-            var postagem = postagemService.Get(id);
-            var postagemViewModel = postagem != null ? PostagemMapper.ToViewModel(postagem) : new PostagemViewModel();
-            return View(postagemViewModel);
+            var postagem = ObterPostagemDaInstituicao(id);
+            if (postagem == null)
+                return NotFound();
+
+            return View(PostagemMapper.ToViewModel(postagem));
         }
 
         // POST: PostagemController/Edit/5
@@ -67,11 +102,22 @@ namespace OndeDoarWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Edit(PostagemViewModel postagemViewModel)
         {
+            if (ObterPostagemDaInstituicao(postagemViewModel.Id) == null)
+                return NotFound();
+
+            postagemViewModel.InstituicaoId = ObterIdInstituicao();
+
             if (ModelState.IsValid)
             {
-                var postagem = PostagemMapper.ToEntity(postagemViewModel);
-                postagemService.Edit(postagem);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    postagemService.Edit(PostagemMapper.ToEntity(postagemViewModel));
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (ServiceException ex)
+                {
+                    ModelState.AddModelError(string.Empty, ex.Message);
+                }
             }
             return View(postagemViewModel);
         }
@@ -79,9 +125,11 @@ namespace OndeDoarWeb.Controllers
         // GET: PostagemController/Delete/5
         public ActionResult Delete(uint id)
         {
-            var postagem = postagemService.Get(id);
-            var postagemViewModel = postagem != null ? PostagemMapper.ToViewModel(postagem) : new PostagemViewModel();
-            return View(postagemViewModel);
+            var postagem = ObterPostagemDaInstituicao(id);
+            if (postagem == null)
+                return NotFound();
+
+            return View(PostagemMapper.ToViewModel(postagem));
         }
 
         // POST: PostagemController/Delete/5
@@ -89,6 +137,9 @@ namespace OndeDoarWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Delete(PostagemViewModel postagemViewModel)
         {
+            if (ObterPostagemDaInstituicao(postagemViewModel.Id) == null)
+                return NotFound();
+
             postagemService.Delete(postagemViewModel.Id);
             return RedirectToAction(nameof(Index));
         }

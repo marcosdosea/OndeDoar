@@ -23,7 +23,7 @@
                     Atualize as informações da campanha ou corrija detalhes importantes para manter os doadores informados.
                 </p>
 
-                <form asp-action="Edit" method="post">
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                     <input type="hidden" asp-for="Id" />
 
@@ -46,14 +46,13 @@
                         <div class="campos-duplos">
                             <div>
                                 <label asp-for="Data" class="secao-form-label">Data de Publicação</label>
-                                <input asp-for="Data" type="date" class="campo-controle datepicker" />
+                                <input asp-for="Data" type="date" class="campo-controle" />
                                 <span asp-validation-for="Data" class="text-danger"></span>
                             </div>
 
                             <div>
-                                <label asp-for="InstituicaoId" class="secao-form-label">ID da Instituição</label>
-                                <input asp-for="InstituicaoId" type="number" class="campo-controle" />
-                                <span asp-validation-for="InstituicaoId" class="text-danger"></span>
+                                <label class="secao-form-label">Instituição</label>
+                                <input type="text" class="campo-controle" value="Instituição #@Model.InstituicaoId" disabled />
                             </div>
                         </div>
                     </div>
@@ -73,7 +72,7 @@
                 <div class="resumo-instituicao-corpo">
                     <h3 class="resumo-instituicao-nome">Atualização de Dados</h3>
                     <p class="resumo-instituicao-lema">
-                        As alterações feitas aqui refletem imediatamente na listagem pública de campanhas.
+                        As alterações feitas aqui refletem imediatamente na listagem de campanhas.
                     </p>
                     <p style="font-size: 0.88rem; color: var(--text-body); line-height: 1.5; margin: 0;">
                         <strong>Atenção:</strong> Caso a campanha já tenha atingido a meta, atualize o título ou a descrição para avisar os doadores.
