@@ -4,7 +4,7 @@ using OndeDoarWeb.Models;
 
 namespace OndeDoarWeb.Mapper
 {
-    public class PostagemMapper
+    public static class PostagemMapper
     {
         public static PostagemViewModel ToViewModel(Postagem postagem)
         {
@@ -18,12 +18,12 @@ namespace OndeDoarWeb.Mapper
 
         public static IEnumerable<PostagemViewModel> ToViewModel(IEnumerable<Postagem> postagens)
         {
-            return postagens.Adapt<IEnumerable<PostagemViewModel>>();
+            return postagens.Adapt<List<PostagemViewModel>>();
         }
 
         public static IEnumerable<Postagem> ToEntity(IEnumerable<PostagemViewModel> postagensViewModel)
         {
-            return postagensViewModel.Adapt<IEnumerable<Postagem>>();
+            return postagensViewModel.Adapt<List<Postagem>>();
         }
     }
 }
