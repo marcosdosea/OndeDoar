@@ -712,3 +712,23 @@
         grid-template-columns: 1fr;
     }
 }
+/* Correções de box-sizing e foco */
+.inst-pagina,
+.inst-pagina *,
+.inst-pagina *::before,
+.inst-pagina *::after,
+.cad-pagina,
+.cad-pagina *,
+.cad-pagina *::before,
+.cad-pagina *::after {
+    box-sizing: border-box;
+}
+
+.inst-btn:focus-visible,
+.inst-busca input[type="search"]:focus-visible,
+.inst-menu-item:focus-visible,
+.inst-link:focus-visible,
+.inst-acao:focus-visible {
+    outline: 2px solid var(--inst-verde);
+    outline-offset: 2px;
+}
