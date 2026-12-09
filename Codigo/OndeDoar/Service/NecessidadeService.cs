@@ -40,7 +40,11 @@ namespace Service
             if (!Validar(necessidade))
                 throw new ServiceException("Os dados da necessidade são inválidos.", new Exception());
 
-            _context.Update(necessidade);
+            var necessidadeExistente = _context.Necessidades.Find(necessidade.Id);
+            if (necessidadeExistente == null)
+                return;
+
+            _context.Entry(necessidadeExistente).CurrentValues.SetValues(necessidade);
             _context.SaveChanges();
         }
 
@@ -66,7 +70,7 @@ namespace Service
         /// <returns> A necessidade encontrada ou nulo, se ela não existir. </returns>
         public Necessidade? Get(int id)
         {
-            return _context.Necessidades.Find(id);
+            return _context.Necessidades.AsNoTracking().FirstOrDefault(n => n.Id == id);
         }
 
         /// <summary>
