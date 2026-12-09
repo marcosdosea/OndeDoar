@@ -45,16 +45,6 @@ namespace OndeDoarWeb.Controllers
             return View(listaNecessidadesModel);
         }
 
-        // GET: NecessidadeController/Details/5
-        public ActionResult Details(int id)
-        {
-            var necessidade = ObterNecessidadeDaInstituicao(id);
-            if (necessidade == null)
-                return NotFound();
-
-            return View(NecessidadeMapper.ToViewModel(necessidade));
-        }
-
         // GET: NecessidadeController/Create
         public ActionResult Create()
         {
@@ -117,16 +107,6 @@ namespace OndeDoarWeb.Controllers
                 }
             }
             return View(necessidadeModel);
-        }
-
-        // GET: NecessidadeController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            var necessidade = ObterNecessidadeDaInstituicao(id);
-            if (necessidade == null)
-                return NotFound();
-
-            return View(NecessidadeMapper.ToViewModel(necessidade));
         }
 
         // POST: NecessidadeController/Delete/5

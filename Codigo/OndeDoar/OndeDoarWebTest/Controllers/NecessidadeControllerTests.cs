@@ -77,37 +77,6 @@ public class NecessidadeControllerTests
     }
 
     [TestMethod]
-    public void Details_QuandoNecessidadeExiste_DeveRetornarViewComNecessidade()
-    {
-        var resultado = controller.Details(1);
-
-        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
-        var necessidade = Assert.IsInstanceOfType<NecessidadeViewModel>(viewResult.ViewData.Model);
-
-        Assert.AreEqual(1, necessidade.Id);
-        Assert.AreEqual("Cestas básicas", necessidade.Nome);
-        Assert.IsTrue(necessidade.Ativa);
-
-        necessidadeServiceMock.Verify(service => service.Get(1), Times.Once);
-    }
-
-    [TestMethod]
-    public void Details_QuandoNecessidadeNaoExiste_DeveRetornarNotFound()
-    {
-        var resultado = controller.Details(999);
-
-        Assert.IsInstanceOfType<NotFoundResult>(resultado);
-    }
-
-    [TestMethod]
-    public void Details_QuandoNecessidadeEDeOutraInstituicao_DeveRetornarNotFound()
-    {
-        var resultado = controller.Details(3);
-
-        Assert.IsInstanceOfType<NotFoundResult>(resultado);
-    }
-
-    [TestMethod]
     public void Create_QuandoRequisicaoGet_DeveRetornarViewComModeloInicial()
     {
         var resultado = controller.Create();
@@ -243,26 +212,6 @@ public class NecessidadeControllerTests
 
         Assert.IsInstanceOfType<NotFoundResult>(resultado);
         necessidadeServiceMock.Verify(service => service.Edit(It.IsAny<Necessidade>()), Times.Never);
-    }
-
-    [TestMethod]
-    public void Delete_QuandoRequisicaoGetENecessidadeExiste_DeveRetornarViewComNecessidade()
-    {
-        var resultado = controller.Delete(1);
-
-        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
-        var necessidade = Assert.IsInstanceOfType<NecessidadeViewModel>(viewResult.ViewData.Model);
-
-        Assert.AreEqual(1, necessidade.Id);
-        necessidadeServiceMock.Verify(service => service.Get(1), Times.Once);
-    }
-
-    [TestMethod]
-    public void Delete_QuandoRequisicaoGetENecessidadeNaoExiste_DeveRetornarNotFound()
-    {
-        var resultado = controller.Delete(999);
-
-        Assert.IsInstanceOfType<NotFoundResult>(resultado);
     }
 
     [TestMethod]

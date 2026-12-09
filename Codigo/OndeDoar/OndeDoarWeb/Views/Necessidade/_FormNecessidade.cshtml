@@ -38,10 +38,10 @@
     Func<dynamic, object> rodape = @<div class="form-rodape">
         @if (edicao)
         {
-            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn-excluir">
+            <button type="button" class="btn-excluir" data-abrir-excluir>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /><path d="M10 11v6M14 11v6" /></svg>
                 Excluir necessidade
-            </a>
+            </button>
         }
         <div class="form-rodape-acoes">
             <a asp-action="Index" class="btn-contorno">Cancelar</a>
