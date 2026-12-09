@@ -30,7 +30,7 @@
 <body>
 
     <header class="cabecalho">
-        <a asp-controller="Doador" asp-action="PrincipalUsuario" class="logo">
+        <a asp-controller="Home" asp-action="Index" class="logo">
             <span class="logo-icone">
                 <i class="fa-solid fa-hand-holding-heart"></i>
             </span>
@@ -38,7 +38,7 @@
         </a>
 
         <nav class="menu">
-            <a asp-controller="Doador" asp-action="PrincipalUsuario" class="ativo">Início</a>
+            <a asp-controller="Home" asp-action="Index" class="ativo">Início</a>
             <a href="#">Sobre nós</a>
         </nav>
 
@@ -54,7 +54,7 @@
         <div class="breadcrumb">
             <i class="fa-solid fa-house"></i>
             <i class="fa-solid fa-chevron-right"></i>
-            <a asp-controller="Doador" asp-action="PrincipalUsuario">Início</a>
+            <a asp-controller="Home" asp-action="Index">Início</a>
             <i class="fa-solid fa-chevron-right"></i>
             <span>Buscar instituições</span>
         </div>
@@ -130,8 +130,8 @@
                         ativas nesta categoria no momento.
                     </p>
 
-                    <a asp-controller="Doador"
-                       asp-action="PrincipalUsuario">
+                    <a asp-controller="Home"
+                       asp-action="Index">
                         Voltar ao início
                     </a>
                 </div>
