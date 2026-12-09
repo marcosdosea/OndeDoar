@@ -19,13 +19,18 @@
 
 html, body {
     background-color: var(--bg-page);
+    overflow-x: clip;
 }
 
 .necessidades-page {
     background-color: var(--bg-page);
     color: var(--text-body);
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-    padding: 24px 0 52px;
+    padding: 0;
+    width: 100vw;
+    max-width: 100vw;
+    margin: -1rem calc(50% - 50vw);
+    overflow-x: clip;
 }
 
     .necessidades-page h1,
@@ -41,14 +46,16 @@ html, body {
 .necessidades-layout {
     display: grid;
     grid-template-columns: 240px 1fr;
-    gap: 32px;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 20px;
+    gap: 0;
+    min-height: calc(100vh - 57px);
 }
 
 .necessidades-main {
     min-width: 0;
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 32px 52px;
 }
 
 .necessidades-page svg, .modal-excluir svg {
@@ -67,10 +74,9 @@ html, body {
     flex-direction: column;
     gap: 28px;
     background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: var(--radius-lg);
-    padding: 24px 16px;
-    align-self: start;
+    border-right: 1px solid var(--border-soft);
+    padding: 28px 16px 24px;
+    min-height: 100%;
 }
 
 .menu-logo {
@@ -108,6 +114,7 @@ html, body {
     }
 
 .menu-instituicao-card {
+    margin-top: auto;
     text-align: center;
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-md);
@@ -545,9 +552,22 @@ html, body {
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 992px) {
+    .necessidades-page {
+        padding: 20px 0 48px;
+        width: auto;
+        max-width: none;
+        margin: 0;
+    }
+
     .necessidades-layout {
         grid-template-columns: 1fr;
         gap: 20px;
+        padding: 0 16px;
+        min-height: auto;
+    }
+
+    .necessidades-main {
+        padding: 0;
     }
 
     .menu-instituicao {
@@ -555,6 +575,9 @@ html, body {
         flex-wrap: wrap;
         align-items: center;
         padding: 12px 16px;
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-lg);
+        min-height: auto;
     }
 
     .menu-lista {
