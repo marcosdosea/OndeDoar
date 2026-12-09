@@ -95,7 +95,7 @@
                         </span>
 
                         <div class="card-info">
-                            <h2><a asp-action="Details" asp-route-id="@item.Id">@item.Nome</a></h2>
+                            <h2>@item.Nome</h2>
                             <p class="card-categoria">@item.Categoria</p>
                             @if (!string.IsNullOrWhiteSpace(item.Descricao))
                             {
