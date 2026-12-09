@@ -1,6 +1,6 @@
-
 using System.Globalization;
 using System.Text;
+using Core;
 using Core.Service;
 using Microsoft.AspNetCore.Mvc;
 using OndeDoarWeb.Mapper;
@@ -22,17 +22,46 @@ namespace OndeDoarWeb.Controllers
             this.necessidadeService = necessidadeService;
         }
 
-        // GET: InstituicaoController?nome=abc
-        public ActionResult Index(string? nome)
+        // GET: InstituicaoController?nome=abc&status=ativas
+        public ActionResult Index(string? nome, string? status = null)
         {
+            // Busca todas uma única vez: os indicadores sempre contam o total, sem filtro.
+            var todas = instituicaoService.GetAll().ToList();
+
             var instituicoes = string.IsNullOrWhiteSpace(nome)
-                ? instituicaoService.GetAll()
-                : instituicaoService.GetByNome(nome.Trim());
+                ? todas
+                : instituicaoService.GetByNome(nome.Trim()).ToList();
+
+            status = NormalizarStatus(status);
+            instituicoes = FiltrarPorStatus(instituicoes, status);
 
             ViewData["Nome"] = nome;
+            ViewData["Status"] = status;
+
+            // Ainda não existe campo de status no banco: toda instituição cadastrada conta como ativa.
+            ViewData["TotalAtivas"] = todas.Count;
+            ViewData["TotalAnalise"] = 0;
+            // "Dados pendentes" = instituição sem telefone informado.
+            ViewData["TotalPendentes"] = todas.Count(i => string.IsNullOrWhiteSpace(i.Telefone));
 
             return View(InstituicaoMapper.ToViewModel(instituicoes));
         }
+
+        // Garante que um ?status=banana digitado na barra de endereço vire "todas".
+        private static string NormalizarStatus(string? status) => status switch
+        {
+            "ativas" => "ativas",
+            "analise" => "analise",
+            "suspensas" => "suspensas",
+            _ => "todas"
+        };
+
+        // Sem campo de status no banco, "aguardando análise" e "suspensas" ficam vazias por enquanto.
+        private static List<Instituicao> FiltrarPorStatus(List<Instituicao> lista, string status) => status switch
+        {
+            "analise" or "suspensas" => new List<Instituicao>(),
+            _ => lista
+        };
 
         // GET: InstituicaoController/ListarInstituicoes
         // GET: InstituicaoController/ListarInstituicoes?categoria=Roupas
