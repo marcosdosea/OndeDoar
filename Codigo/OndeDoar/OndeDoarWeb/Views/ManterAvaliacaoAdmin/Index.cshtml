@@ -1,0 +1,222 @@
+﻿@model OndeDoarWeb.Models.ManterAvaliacaoAdminViewModel
+@using System.Globalization
+@using OndeDoarWeb.Models
+
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Manter avaliações";
+    ViewData["Menu"] = "Avaliações";
+
+    var ptBr = new CultureInfo("pt-BR");
+    var agora = DateTime.Now;
+
+    var faixas = new[]
+    {
+        (Valor: ManterAvaliacaoAdminViewModel.FaixaTodas, Rotulo: "Todas"),
+        (Valor: ManterAvaliacaoAdminViewModel.FaixaBaixas, Rotulo: "Notas baixas"),
+        (Valor: ManterAvaliacaoAdminViewModel.FaixaMedias, Rotulo: "Notas médias"),
+        (Valor: ManterAvaliacaoAdminViewModel.FaixaAltas, Rotulo: "Notas altas")
+    };
+
+    var ordens = new[]
+    {
+        (Valor: ManterAvaliacaoAdminViewModel.OrdemRecentes, Rotulo: "Mais recentes"),
+        (Valor: ManterAvaliacaoAdminViewModel.OrdemAntigas, Rotulo: "Mais antigas"),
+        (Valor: ManterAvaliacaoAdminViewModel.OrdemMaiorNota, Rotulo: "Maior nota"),
+        (Valor: ManterAvaliacaoAdminViewModel.OrdemMenorNota, Rotulo: "Menor nota")
+    };
+
+    string Inicial(string nome) =>
+        string.IsNullOrWhiteSpace(nome) ? "?" : nome.Trim()[0].ToString().ToUpperInvariant();
+}
+
+<h1 class="adm-titulo">Manter avaliações</h1>
+<p class="adm-subtitulo">Analise avaliações e remova conteúdos irrelevantes ou inadequados.</p>
+
+@if (TempData["Sucesso"] is string sucesso)
+{
+    <div class="adm-alerta adm-alerta--sucesso" role="status">@sucesso</div>
+}
+@if (TempData["Erro"] is string erro)
+{
+    <div class="adm-alerta adm-alerta--erro" role="alert">@erro</div>
+}
+
+<section class="adm-indicadores" aria-label="Indicadores">
+    <div class="adm-indicador">
+        <span class="adm-indicador-icone"><i class="bi bi-star" aria-hidden="true"></i></span>
+        <div>
+            <span class="adm-indicador-rotulo">Avaliações publicadas</span>
+            <strong class="adm-indicador-valor">@Model.TotalPublicadas.ToString("N0", ptBr)</strong>
+        </div>
+    </div>
+    <div class="adm-indicador">
+        <span class="adm-indicador-icone"><i class="bi bi-bar-chart" aria-hidden="true"></i></span>
+        <div>
+            <span class="adm-indicador-rotulo">Nota média</span>
+            <strong class="adm-indicador-valor">@(Model.TotalPublicadas > 0 ? Model.NotaMedia.ToString("0.0", ptBr) : "–")</strong>
+        </div>
+    </div>
+    <div class="adm-indicador">
+        <span class="adm-indicador-icone"><i class="bi bi-flag" aria-hidden="true"></i></span>
+        <div>
+            <span class="adm-indicador-rotulo">Notas baixas (até 2 estrelas)</span>
+            <strong class="adm-indicador-valor">@Model.TotalNotasBaixas.ToString("N0", ptBr)</strong>
+        </div>
+    </div>
+</section>
+
+<section class="adm-filtros" aria-label="Filtros">
+    <form asp-action="Index" method="get" class="adm-busca" role="search">
+        <input type="hidden" name="faixa" value="@Model.Faixa" />
+        <label class="adm-campo-busca">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" name="busca" value="@Model.Busca" placeholder="Buscar avaliação..." aria-label="Buscar avaliação" />
+        </label>
+
+        <div class="adm-chips">
+            @foreach (var faixa in faixas)
+            {
+                <a asp-action="Index"
+                   asp-route-busca="@Model.Busca"
+                   asp-route-faixa="@faixa.Valor"
+                   asp-route-ordem="@Model.Ordem"
+                   class="adm-chip @(Model.Faixa == faixa.Valor ? "is-active" : "")"
+                   aria-current="@(Model.Faixa == faixa.Valor ? "true" : null)">@faixa.Rotulo</a>
+            }
+        </div>
+
+        <label class="adm-ordem">
+            <i class="bi bi-sort-down" aria-hidden="true"></i>
+            <span class="visually-hidden">Ordenar por</span>
+            <select name="ordem" onchange="this.form.submit()">
+                @foreach (var ordem in ordens)
+                {
+                    <option value="@ordem.Valor" selected="@(Model.Ordem == ordem.Valor)">@ordem.Rotulo</option>
+                }
+            </select>
+        </label>
+
+        <noscript><button type="submit" class="adm-btn adm-btn--outline">Buscar</button></noscript>
+    </form>
+</section>
+
+<section class="adm-tabela-card" aria-label="Lista de avaliações">
+    <div class="adm-tabela-rolagem">
+        <table class="adm-tabela">
+            <thead>
+                <tr>
+                    <th class="adm-col-check">
+                        <input type="checkbox" id="selecionar-todas" class="adm-check" aria-label="Selecionar todas as avaliações" />
+                    </th>
+                    <th>Doador</th>
+                    <th>Instituição</th>
+                    <th>Nota</th>
+                    <th>Comentário</th>
+                    <th>Data</th>
+                    <th class="adm-col-acoes">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Itens.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="adm-vazio">Nenhuma avaliação encontrada.</td>
+                    </tr>
+                }
+                @foreach (var item in Model.Itens)
+                {
+                    var notaTexto = item.Nota.ToString("0.#", ptBr);
+                    var comentario = string.IsNullOrWhiteSpace(item.Comentario) ? "Sem comentário." : item.Comentario;
+                    <tr>
+                        <td class="adm-col-check">
+                            <input type="checkbox" name="ids" value="@item.Id" form="form-selecionadas"
+                                   class="adm-check js-item" aria-label="Selecionar avaliação de @item.NomeDoador" />
+                        </td>
+                        <td>
+                            <div class="adm-doador">
+                                <span class="adm-avatar" aria-hidden="true">@Inicial(item.NomeDoador)</span>
+                                <span>@item.NomeDoador</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="adm-instituicao">
+                                <span class="adm-instituicao-icone" aria-hidden="true"><i class="bi bi-bank"></i></span>
+                                <span>@item.NomeInstituicao</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="adm-estrelas" role="img" aria-label="Nota @notaTexto de 5">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi @(i <= item.Estrelas ? "bi-star-fill" : "bi-star")" aria-hidden="true"></i>
+                                }
+                            </span>
+                        </td>
+                        <td class="adm-comentario">@comentario</td>
+                        <td class="adm-data">@item.DataRelativa(agora)</td>
+                        <td class="adm-col-acoes">
+                            <div class="adm-acoes">
+                                <a asp-controller="Avaliacao" asp-action="Details" asp-route-id="@item.Id"
+                                   class="adm-btn adm-btn--outline">
+                                    <i class="bi bi-search" aria-hidden="true"></i> Analisar
+                                </a>
+                                <form asp-action="Excluir" method="post"
+                                      onsubmit="return confirm('Excluir esta avaliação? Esta ação não pode ser desfeita.');">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="busca" value="@Model.Busca" />
+                                    <input type="hidden" name="faixa" value="@Model.Faixa" />
+                                    <input type="hidden" name="ordem" value="@Model.Ordem" />
+                                    <button type="submit" class="adm-btn adm-btn--perigo">
+                                        <i class="bi bi-trash" aria-hidden="true"></i> Excluir
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<form id="form-selecionadas" asp-action="ExcluirSelecionadas" method="post" class="adm-rodape">
+    <input type="hidden" name="busca" value="@Model.Busca" />
+    <input type="hidden" name="faixa" value="@Model.Faixa" />
+    <input type="hidden" name="ordem" value="@Model.Ordem" />
+    <span class="adm-rodape-icone" aria-hidden="true">!</span>
+    <p>Exclua apenas avaliações irrelevantes, ofensivas, fraudulentas ou que violem as regras da plataforma.</p>
+    <button type="submit" class="adm-btn adm-btn--perigo">
+        <i class="bi bi-trash" aria-hidden="true"></i> Excluir selecionadas
+    </button>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            var todas = document.getElementById('selecionar-todas');
+            var itens = function () { return document.querySelectorAll('.js-item'); };
+
+            if (todas) {
+                todas.addEventListener('change', function () {
+                    itens().forEach(function (c) { c.checked = todas.checked; });
+                });
+            }
+
+            document.getElementById('form-selecionadas').addEventListener('submit', function (e) {
+                var marcadas = document.querySelectorAll('.js-item:checked').length;
+                if (marcadas === 0) {
+                    alert('Selecione ao menos uma avaliação para excluir.');
+                    e.preventDefault();
+                    return;
+                }
+                var texto = marcadas === 1
+                    ? 'Excluir 1 avaliação selecionada? Esta ação não pode ser desfeita.'
+                    : 'Excluir ' + marcadas + ' avaliações selecionadas? Esta ação não pode ser desfeita.';
+                if (!confirm(texto)) {
+                    e.preventDefault();
+                }
+            });
+        })();
+    </script>
+}
