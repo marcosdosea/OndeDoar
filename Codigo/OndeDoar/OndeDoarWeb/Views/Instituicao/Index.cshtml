@@ -1,7 +1,7 @@
-@model IEnumerable<OndeDoarWeb.Models.InstituicaoViewModel>
+ï»¿@model IEnumerable<OndeDoarWeb.Models.InstituicaoViewModel>
 
 @{
-    ViewData["Title"] = "Manter instituições";
+    ViewData["Title"] = "Manter instituiÃ§Ãµes";
 
     string FormatarCnpj(string cnpj) =>
         cnpj.Length == 14
@@ -20,19 +20,19 @@
     <nav class="inst-menu">
         <a asp-controller="Instituicao" asp-action="Index" class="inst-menu-item ativo">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6" /><path d="M5 10v8M9 10v8M15 10v8M19 10v8" /><path d="M3 21h18" /></svg>
-            Instituições
+            InstituiÃ§Ãµes
         </a>
         <a href="#" class="inst-menu-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" /><path d="M9 12l2 2 4-4" /></svg>
-            Aprovações
+            AprovaÃ§Ãµes
         </a>
         <a asp-controller="Avaliacao" asp-action="Index" class="inst-menu-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" /></svg>
-            Avaliações
+            AvaliaÃ§Ãµes
         </a>
         <a href="#" class="inst-menu-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
-            Configurações
+            ConfiguraÃ§Ãµes
         </a>
     </nav>
 
@@ -44,8 +44,8 @@
             </span>
         </div>
 
-        <h1 class="inst-titulo">Manter instituições</h1>
-        <p class="inst-subtitulo">Gerencie as instituições cadastradas e acompanhe cada organização.</p>
+        <h1 class="inst-titulo">Manter instituiÃ§Ãµes</h1>
+        <p class="inst-subtitulo">Gerencie as instituiÃ§Ãµes cadastradas e acompanhe cada organizaÃ§Ã£o.</p>
 
         <div class="inst-resumo">
             <div class="inst-resumo-item">
@@ -53,7 +53,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6" /><path d="M5 10v8M9 10v8M15 10v8M19 10v8" /><path d="M3 21h18" /></svg>
                 </span>
                 <div>
-                    <div class="inst-resumo-rotulo">Instituições cadastradas</div>
+                    <div class="inst-resumo-rotulo">InstituiÃ§Ãµes cadastradas</div>
                     <div class="inst-resumo-valor">@total</div>
                 </div>
             </div>
@@ -79,32 +79,32 @@
 
         <div class="inst-barra">
             <form asp-action="Index" method="get" class="inst-busca">
-                <input type="search" name="nome" value="@busca" placeholder="Buscar instituição..." />
+                <input type="search" name="nome" value="@busca" placeholder="Buscar instituiÃ§Ã£o..." />
                 <button type="submit" class="inst-btn inst-btn-contorno">Buscar</button>
                 @if (!string.IsNullOrWhiteSpace(busca))
                 {
                     <a asp-action="Index" class="inst-link">Limpar</a>
                 }
             </form>
-            <a asp-action="Create" class="inst-btn inst-btn-primario">+ Nova instituição</a>
+            <a asp-action="Create" class="inst-btn inst-btn-primario">+ Nova instituiÃ§Ã£o</a>
         </div>
 
         <div class="inst-tabela-caixa">
             <table class="inst-tabela">
                 <thead>
                     <tr>
-                        <th>Instituição</th>
+                        <th>InstituiÃ§Ã£o</th>
                         <th>CNPJ</th>
-                        <th>Localização</th>
+                        <th>LocalizaÃ§Ã£o</th>
                         <th>Contato</th>
-                        <th>Ações</th>
+                        <th>AÃ§Ãµes</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if (!Model.Any())
                     {
                         <tr>
-                            <td colspan="5" class="inst-vazio">Nenhuma instituição encontrada.</td>
+                            <td colspan="5" class="inst-vazio">Nenhuma instituiÃ§Ã£o encontrada.</td>
                         </tr>
                     }
                     @foreach (var item in Model)
@@ -153,7 +153,7 @@
         </div>
 
         <div class="inst-aviso">
-            As ações nesta página são administrativas. Exclusões são irreversíveis e exigem confirmação.
+            As aÃ§Ãµes nesta pÃ¡gina sÃ£o administrativas. ExclusÃµes sÃ£o irreversÃ­veis e exigem confirmaÃ§Ã£o.
         </div>
     </div>
 </div>
