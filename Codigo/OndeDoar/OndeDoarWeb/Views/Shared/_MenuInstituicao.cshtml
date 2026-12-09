@@ -6,20 +6,14 @@
 }
 
 <aside class="menu-instituicao" aria-label="Menu da instituição">
-    <a class="menu-logo" href="/">OndeDoar</a>
+    <a class="menu-logo" asp-controller="Home" asp-action="Index">OndeDoar</a>
 
     <nav>
         <ul class="menu-lista">
             <li>
-                <a href="#" class="menu-link" aria-current="@Atual("Visão geral")">
+                <a asp-controller="Necessidade" asp-action="Index" class="menu-link" aria-current="@Atual("Visão geral")">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>
                     Visão geral
-                </a>
-            </li>
-            <li>
-                <a href="#" class="menu-link" aria-current="@Atual("Meu perfil")">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0z" /></svg>
-                    Meu perfil
                 </a>
             </li>
             <li>
