@@ -1,7 +1,7 @@
-@model IEnumerable<Core.Instituicao>
+ï»¿@model IEnumerable<Core.Instituicao>
 
 @{
-    ViewData["Title"] = "Buscar Instituições";
+    ViewData["Title"] = "Buscar InstituiÃ§Ãµes";
     ViewData["OcultarLayoutPadrao"] = true;
     Layout = null;
 
@@ -12,8 +12,8 @@
         : $"Onde doar {categoria.ToLowerInvariant()}?";
 
     var descricao = string.IsNullOrWhiteSpace(categoria)
-        ? "Encontre instituições que possuem necessidades ativas e precisam da sua ajuda."
-        : $"Encontre instituições com necessidades ativas na categoria {categoria}.";
+        ? "Encontre instituiÃ§Ãµes que possuem necessidades ativas e precisam da sua ajuda."
+        : $"Encontre instituiÃ§Ãµes com necessidades ativas na categoria {categoria}.";
 }
 
 <!DOCTYPE html>
@@ -21,7 +21,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buscar Instituições - OndeDoar</title>
+    <title>Buscar InstituiÃ§Ãµes - OndeDoar</title>
 
     <link rel="stylesheet" href="~/css/Doador-ListarInstituicao.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -38,14 +38,14 @@
         </a>
 
         <nav class="menu">
-            <a asp-controller="Home" asp-action="Index" class="ativo">Início</a>
-            <a href="#">Sobre nós</a>
+            <a asp-controller="Home" asp-action="Index">InÃ­cio</a>
+            <a asp-controller="Doador" asp-action="PrincipalUsuario" asp-fragment="sobre">Sobre nÃ³s</a>
         </nav>
 
         <a asp-controller="Doador"
            asp-action="ListarInstituicoes"
            class="botao-comecar">
-            Começar a doar
+            ComeÃ§ar a doar
         </a>
     </header>
 
@@ -54,9 +54,9 @@
         <div class="breadcrumb">
             <i class="fa-solid fa-house"></i>
             <i class="fa-solid fa-chevron-right"></i>
-            <a asp-controller="Home" asp-action="Index">Início</a>
+            <a asp-controller="Home" asp-action="Index">InÃ­cio</a>
             <i class="fa-solid fa-chevron-right"></i>
-            <span>Buscar instituições</span>
+            <span>Buscar instituiÃ§Ãµes</span>
         </div>
 
         <section class="area-busca">
@@ -71,7 +71,7 @@
         <div class="resultado">
             <span>
                 @(Model?.Count() ?? 0)
-                instituições encontradas
+                instituiÃ§Ãµes encontradas
             </span>
         </div>
 
@@ -91,7 +91,7 @@
                             <h2>@instituicao.NomeFantasia</h2>
 
                             <p>
-                                Instituição com necessidades ativas
+                                InstituiÃ§Ã£o com necessidades ativas
                                 cadastradas no OndeDoar.
                             </p>
 
@@ -123,16 +123,16 @@
                 <div class="sem-resultados">
                     <i class="fa-solid fa-heart-circle-xmark"></i>
 
-                    <h2>Nenhuma instituição encontrada</h2>
+                    <h2>Nenhuma instituiÃ§Ã£o encontrada</h2>
 
                     <p>
-                        Não encontramos instituições com necessidades
+                        NÃ£o encontramos instituiÃ§Ãµes com necessidades
                         ativas nesta categoria no momento.
                     </p>
 
                     <a asp-controller="Home"
                        asp-action="Index">
-                        Voltar ao início
+                        Voltar ao inÃ­cio
                     </a>
                 </div>
             }
