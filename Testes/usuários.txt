@@ -1,0 +1,17 @@
+Administrador
+E-mail: administrador.teste@ondedoar.com
+Senha: Teste123
+
+Doador
+E-mail: doador.teste@ondedoar.com
+Senha: Teste123
+
+Instituição
+E-mail: instituicao.teste@ondedoar.com
+Senha: Teste123
+Instituição: Instituição Teste (CNPJ 11222333000181, Aracaju - SE)
+
+como rodar:
+criar as três contas pelo sistema, em "Cadastrar", com os e-mails e a senha acima.
+rodar o script AnaliseProjeto/UsuariosTeste-OndeDoar.sql no workbench.
+entrar de novo no sistema para o papel de administrador valer.
